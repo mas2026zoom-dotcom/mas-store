@@ -34,6 +34,39 @@
         "ar": "قسم المصحف بدون نت مع تنزيل اختياري لمرة واحدة."
       },
       "featured": true
+    },
+    {
+      "id": "aistudio",
+      "package": "com.mas.aistudio",
+      "name": {
+        "en": "MAS AI Prompt Studio",
+        "ar": "MAS AI Prompt Studio"
+      },
+      "subtitle": {
+        "en": "Turn an idea into a film script with image and animation prompts",
+        "ar": "حوّل فكرتك لسيناريو فيلم بأوامر صور وحركة جاهزة"
+      },
+      "category": "app",
+      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-ai-studio/main/store-assets/icon.png",
+      "color": "#4F8CFF",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-ai-studio/main/store-assets/shot-1.png",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-ai-studio/main/store-assets/shot-2.png"
+      ],
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-ai-studio/releases/download/studio-apk/mas-aistudio.apk",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "size": 2664644,
+      "sha256": "1df165728d93f66287afe70d7f7bc1913ccf9eb6468c4a78bc940a792b324f90",
+      "description": {
+        "en": "Write an idea and get a full scene-by-scene script: image prompts, animation prompts, dialogue, voice-over, sound effects, camera notes and a character bible that keeps characters consistent. Requires an account and an internet connection. For ages 18+. Text is processed by Google Gemini (free tier).",
+        "ar": "اكتب فكرتك واحصل على سيناريو كامل مشهد بمشهد: أوامر الصور والحركة، الحوار، التعليق الصوتي، المؤثرات، زوايا الكاميرا، وسجل شخصيات يحافظ على ثبات الشخصيات. يحتاج حساب واتصال بالإنترنت. للأعمار 18 سنة فأكثر. النصوص تُعالج بواسطة Google Gemini (النسخة المجانية)."
+      },
+      "whatsNew": {
+        "en": "First release.",
+        "ar": "الإصدار الأول."
+      },
+      "featured": false
     }
   ],
   "store": {
