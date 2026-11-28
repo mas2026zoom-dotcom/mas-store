@@ -54,17 +54,17 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-ai-studio/main/store-assets/shot-2.png"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-ai-studio/releases/download/studio-apk/mas-aistudio.apk",
-      "version": "1.0.1",
-      "versionCode": 2,
+      "version": "1.0.2",
+      "versionCode": 3,
       "size": 2664648,
-      "sha256": "2f124b4ca7123cb4eb88a20ab1bbe0b60d2ffeb87a0d82613b345aa50b61b223",
+      "sha256": "c5d12c9c8588746705f3fe74fe0225ddebdfb1d7fd65212937c68931afa3e5c4",
       "description": {
         "en": "Write an idea and get a full scene-by-scene script: image prompts, animation prompts, dialogue, voice-over, sound effects, camera notes and a character bible that keeps characters consistent. Requires an account and an internet connection. For ages 18+. Text is processed by Google Gemini (free tier).",
         "ar": "اكتب فكرتك واحصل على سيناريو كامل مشهد بمشهد: أوامر الصور والحركة، الحوار، التعليق الصوتي، المؤثرات، زوايا الكاميرا، وسجل شخصيات يحافظ على ثبات الشخصيات. يحتاج حساب واتصال بالإنترنت. للأعمار 18 سنة فأكثر. النصوص تُعالج بواسطة Google Gemini (النسخة المجانية)."
       },
       "whatsNew": {
-        "en": "Copy button on every field, dialogue and voice-over now always filled, collapsible arrows on every section.",
-        "ar": "زر نسخ لكل خانة، الحوار والتعليق الصوتي بيتملوا دايماً، وسهم فتح وقفل لكل جزء."
+        "en": "Automatic backup AI provider when Gemini is busy or down. Max 10 stories per account (delete one to make a new one). Failed generations are never charged.",
+        "ar": "مزود ذكاء اصطناعي احتياطي بيشتغل لوحده لو Gemini وقف أو عليه ضغط. حد أقصى 10 قصص للحساب (امسح قصة عشان تعمل جديدة). التوليد الفاشل مبيتخصمش منه نقاط."
       },
       "featured": false
     }
