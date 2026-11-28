@@ -55,17 +55,17 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-ai-studio/main/store-assets/shot-3.png"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-ai-studio/releases/download/studio-apk/mas-aistudio.apk",
-      "version": "1.0.3",
-      "versionCode": 4,
+      "version": "1.0.4",
+      "versionCode": 5,
       "size": 2664648,
-      "sha256": "aff2be99e98eca6631669a5db53dc674678b7736984f1fa17427e76e1544932c",
+      "sha256": "ef0aa3176598cf12d77cdc514f20b891095201d1a5ac2f56b710d0b6db6d5e70",
       "description": {
         "en": "Write an idea and get a full scene-by-scene script: image prompts, animation prompts, dialogue, voice-over, sound effects, camera notes and a character bible that keeps characters consistent. Requires an account and an internet connection. For ages 18+. Text is processed by Google Gemini (free tier).",
         "ar": "اكتب فكرتك واحصل على سيناريو كامل مشهد بمشهد: أوامر الصور والحركة، الحوار، التعليق الصوتي، المؤثرات، زوايا الكاميرا، وسجل شخصيات يحافظ على ثبات الشخصيات. يحتاج حساب واتصال بالإنترنت. للأعمار 18 سنة فأكثر. النصوص تُعالج بواسطة Google Gemini (النسخة المجانية)."
       },
       "whatsNew": {
-        "en": "Projects are now private per account. Admin points editing fixed. New: choose each scene length (5/6/8/10 seconds). Redesigned admin panel. Cleaner Account page.",
-        "ar": "المشاريع بقت خاصة بكل حساب. تم إصلاح تعديل نقاط الأدمن. جديد: اختيار مدة كل مشهد (5 أو 6 أو 8 أو 10 ثواني). لوحة إدارة بتصميم جديد. صفحة الحساب أنظف."
+        "en": "All admin panel tabs redesigned: orders, packages, plans, payment settings and activity log, in the same glass style.",
+        "ar": "تم تجديد تصميم كل تبويبات لوحة الإدارة: الطلبات والباقات والاشتراكات وإعدادات الدفع وسجل النشاط بنفس الستايل الزجاجي."
       },
       "featured": false
     }
