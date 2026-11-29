@@ -76,7 +76,49 @@ object Downloads {
     /** Called when the store comes back to the foreground: the previous installer is closed, so open the next one. */
     fun onResumed(ctx: Context) {
         installerOpen = false
+        settlePending(ctx)
         pump(ctx)
+    }
+
+    private val jobs = HashMap<String, kotlinx.coroutines.Job>()
+    private val conns = HashMap<String, HttpURLConnection>()
+    private val cancelled = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** Stop a running download, delete the partial file. */
+    fun cancel(ctx: Context, id: String) {
+        cancelled.add(id)
+        jobs[id]?.cancel()
+        try { conns[id]?.disconnect() } catch (e: Exception) {}
+        File(File(ctx.applicationContext.cacheDir, "apks"), "$id.apk.part").delete()
+        states.remove(id)
+    }
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("mas", Context.MODE_PRIVATE)
+
+    private fun addPending(ctx: Context, app: AppItem) {
+        val p = prefs(ctx)
+        val set = HashSet(p.getStringSet("pending", emptySet()) ?: emptySet())
+        set.removeAll { it.startsWith(app.id + "|") }
+        set.add(app.id + "|" + app.pkg + "|" + app.versionCode)
+        p.edit().putStringSet("pending", set).apply()
+    }
+
+    /** Count a download only once the install really finished: the installed version reached the downloaded one. */
+    fun settlePending(ctx: Context) {
+        val p = prefs(ctx)
+        val set = HashSet(p.getStringSet("pending", emptySet()) ?: emptySet())
+        if (set.isEmpty()) return
+        var changed = false
+        for (e in set.toList()) {
+            val a = e.split("|")
+            if (a.size < 3) { set.remove(e); changed = true; continue }
+            val v = installedVersion(ctx, a[1])
+            if (v != null && v >= (a[2].toLongOrNull() ?: Long.MAX_VALUE)) {
+                Account.recordDownload(a[0])
+                set.remove(e); changed = true
+            }
+        }
+        if (changed) p.edit().putStringSet("pending", set).apply()
     }
 
     fun updateAll(ctx: Context, list: List<AppItem>) {
@@ -87,14 +129,15 @@ object Downloads {
         if (states[app.id] is Dl.Prog) return
         val appCtx = ctx.applicationContext
         states[app.id] = Dl.Prog(0, app.size)
-        Account.recordDownload(app.id)
-        scope.launch {
+        cancelled.remove(app.id)
+        jobs[app.id] = scope.launch {
             try {
                 val dir = File(appCtx.cacheDir, "apks")
                 dir.mkdirs()
                 val part = File(dir, app.id + ".apk.part")
                 val out = File(dir, app.id + ".apk")
                 val c = URL(app.apk).openConnection() as HttpURLConnection
+                conns[app.id] = c
                 c.connectTimeout = 20000
                 c.readTimeout = 30000
                 c.instanceFollowRedirects = true
@@ -130,9 +173,14 @@ object Downloads {
                 }
                 if (out.exists()) out.delete()
                 part.renameTo(out)
+                addPending(appCtx, app)
                 states[app.id] = Dl.Ready(out.absolutePath)
                 queueInstall(appCtx, out.absolutePath)
             } catch (e: Exception) {
+                if (cancelled.contains(app.id) || e is kotlinx.coroutines.CancellationException) {
+                    states.remove(app.id)
+                    return@launch
+                }
                 states[app.id] = Dl.Err(e.javaClass.simpleName + ": " + (e.message ?: ""))
             }
         }
