@@ -89,17 +89,17 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-3.png"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk",
-      "version": "1.0.7",
-      "versionCode": 7,
-      "size": 3284682,
-      "sha256": "8d01f6120cf5ce6a6462ae17a92e2deebf5587b076cbac2d28a6138191fc2128",
+      "version": "1.0.8",
+      "versionCode": 8,
+      "size": 3285486,
+      "sha256": "f0b7bccdc57a6562367bbd08f42113724ebbae21ece9c05e87d628d1e981f41d",
       "description": {
-        "en": "Take the wheel of a microbus and work the routes. Stop for waiting passengers, drop them off and collect the fare. Smooth driving earns tips, crashes cut them. 3D city streets, traffic, a day and night cycle with headlights, and touch controls: steering, gas, brake, handbrake and horn.",
-        "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس."
+        "en": "Take the wheel of a microbus and work the routes. Stop for waiting passengers, drop them off and collect the fare. Smooth driving earns tips, crashes cut them. 3D city streets, traffic, a day and night cycle with headlights, and touch controls: steering, gas, brake, handbrake and horn. Working traffic lights; running a red costs a 20 EGP fine.",
+        "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "First version: city, passengers, fares and tips, day and night.",
-        "ar": "النسخة الأولى: مدينة، ركاب، أجرة وبقشيش، نهار وليل."
+        "en": "First version: city, passengers, fares and tips, day and night, working traffic lights.",
+        "ar": "النسخة الأولى: مدينة، ركاب، أجرة وبقشيش، نهار وليل، وإشارات مرور."
       },
       "featured": false
     }
@@ -108,8 +108,8 @@
     "version": "1.5.0",
     "versionCode": 8,
     "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apk/mas-store.apk",
-    "size": 12335807,
-    "sha256": "520590c66f5b6d7393e3d9fba95909a69409d7bbaea0d797461a74afedc724e4",
+    "size": 12336539,
+    "sha256": "ab263e2a46edfc567b82182c61a2d63866aa2bc56e0dff8220171a78adca3c60",
     "force": false,
     "minVersionCode": 0,
     "notes": {
