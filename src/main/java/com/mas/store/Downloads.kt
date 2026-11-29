@@ -87,6 +87,7 @@ object Downloads {
         if (states[app.id] is Dl.Prog) return
         val appCtx = ctx.applicationContext
         states[app.id] = Dl.Prog(0, app.size)
+        Account.recordDownload(app.id)
         scope.launch {
             try {
                 val dir = File(appCtx.cacheDir, "apks")
