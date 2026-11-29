@@ -67,6 +67,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -161,8 +162,8 @@ fun Reveal(index: Int, content: @Composable () -> Unit) {
     val a = remember { Animatable(if (fresh) 0f else 1f) }
     LaunchedEffect(Unit) {
         if (a.value < 1f) {
-            delay((index.coerceAtMost(6) * 45).toLong())
-            a.animateTo(1f, tween(380))
+            delay((index.coerceAtMost(4) * 18).toLong())
+            a.animateTo(1f, tween(170))
         }
     }
     Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 28f }) { content() }
@@ -223,7 +224,7 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
             c.isAppearanceLightNavigationBars = !dark
         }
     }
-    var apps by remember { mutableStateOf(CatalogRepo.bundled(ctx)) }
+    var apps by remember { mutableStateOf(CatalogRepo.cached(ctx)?.takeIf { it.isNotEmpty() } ?: CatalogRepo.bundled(ctx)) }
     var tab by remember {
         mutableIntStateOf(when (startTab) { "games" -> 1; "apps" -> 2; "search" -> 3; "settings" -> 4; else -> 0 })
     }
@@ -232,10 +233,9 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
     var handled by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val cached = withContext(Dispatchers.IO) { CatalogRepo.cached(ctx) }
-        if (cached != null && cached.isNotEmpty()) apps = cached
         val remote = withContext(Dispatchers.IO) { CatalogRepo.fetchRemote(ctx) }
         if (remote != null) apps = remote
+        if (demo == "dlprog") { Downloads.states["alsalah"] = Dl.Prog(4200000, 10000000); Downloads.states["microbus"] = Dl.Prog(1400000, 3300000) }
         if (demo == "update" || demo == "force") {
             Meta.store = StoreInfo(
                 "1.2.0", 999, "", 12302791L, "", demo == "force", 0,
@@ -276,7 +276,7 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
                 val active = tab == t
                 val al by androidx.compose.animation.core.animateFloatAsState(
                     if (active) 1f else 0f,
-                    if (active) tween(160) else androidx.compose.animation.core.snap(), label = "tabalpha")
+                    if (active) tween(80) else androidx.compose.animation.core.snap(), label = "tabalpha")
                 Box(
                     Modifier.fillMaxSize()
                         .graphicsLayer { alpha = al }
@@ -365,7 +365,7 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
     else if (dl is Dl.Err) label = tr("RETRY", "إعادة")
     else if (installed != null) label = tr("UPDATE", "تحديث")
     else label = tr("GET", "تحميل")
-    val frac by animateFloatAsState(target, tween(250), label = "dl")
+    val frac by animateFloatAsState(target, tween(120), label = "dl")
     val dark = LocalDark.current
     val shape = RoundedCornerShape(50)
     val base = if (dark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.07f)
@@ -375,8 +375,22 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
     val h = if (large) 42 else 32
     val w = if (isUpd && app.size > 0) (if (large) 200 else 132) else if (large) 138 else 82
     if (dl is Dl.Prog) {
-        Box(modifier.height(h.dp).width(w.dp), contentAlignment = Alignment.Center) {
-            ProgressRing(frac, if (large) 40 else 32)
+        val bw = if (large) 230 else 156
+        Row(modifier.height(h.dp).width(bw.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Download, null, tint = accent(), modifier = Modifier.size(if (large) 20.dp else 16.dp))
+            Spacer(Modifier.width(6.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                Text((frac * 100).toInt().toString() + "%", color = textColor(), fontSize = if (large) 12.sp else 10.5.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(3.dp))
+                DlBar(frac)
+            }
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.size(if (large) 30.dp else 26.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(if (dark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.08f))
+                    .pressScale { Downloads.cancel(ctx, app.id) },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Filled.Close, tr("Cancel", "إلغاء"), tint = textColor(), modifier = Modifier.size(if (large) 16.dp else 14.dp)) }
         }
         return
     }
@@ -395,6 +409,19 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
         Text(
             label, color = if (useGrad) Color.White else accent(),
             fontWeight = FontWeight.Bold, fontSize = if (large) 15.sp else 12.5.sp, maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun DlBar(frac: Float) {
+    val dark = LocalDark.current
+    val track = if (dark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.10f)
+    val shape = RoundedCornerShape(50)
+    Box(Modifier.fillMaxWidth().height(6.dp).clip(shape).background(track)) {
+        Box(
+            Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0.03f, 1f)).clip(shape)
+                .background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF))))
         )
     }
 }
@@ -740,12 +767,14 @@ fun DetailScreen(app: AppItem, onBack: () -> Unit, onShot: (List<String>, Int) -
                     LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(app.screenshots) { u ->
                             val sh = RoundedCornerShape(18.dp)
+                            var land by remember(u) { mutableStateOf(app.category == "game") }
                             Box(
-                                Modifier.width(176.dp).height(376.dp).clip(sh).background(Color.White.copy(alpha = 0.06f))
+                                Modifier.width(if (land) 330.dp else 176.dp).height(if (land) 186.dp else 376.dp).clip(sh).background(Color.White.copy(alpha = 0.06f))
                                     .border(BorderStroke(0.8.dp, hairline()), sh)
                                     .pressScale { onShot(app.screenshots, app.screenshots.indexOf(u).coerceAtLeast(0)) }
                             ) {
-                                AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                                    onSuccess = { st -> val z = st.painter.intrinsicSize; if (z.width > 0f && z.height > 0f) land = z.width > z.height })
                             }
                         }
                     }
