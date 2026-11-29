@@ -98,8 +98,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Quality settings (720p/90 fps), volume sliders, pedestrians on the sidewalks, softer engine, realistic passenger lines.",
-        "ar": "نسخة 1.0.17: إعدادات جودة (720p/90 فريم)، تحكم في الأصوات، ناس ماشية على الرصيف في الاتجاهين، صوت محرك أنعم، وكلام ركاب واقعي حسب الموقف."
+        "en": "Traffic light countdown, pedestrians cross only on red, hailing passengers with destinations above their heads, and a fix for cars popping in.",
+        "ar": "نسخة 1.0.18: عداد ثواني على الإشارات، الناس بتعدي على الأحمر بس، ركاب بيشاوروا ومكتوب فوقهم المكان، وإصلاح العربيات اللي كانت بتظهر فجأة."
       },
       "featured": false
     }
