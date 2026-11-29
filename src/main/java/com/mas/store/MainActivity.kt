@@ -15,6 +15,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Account.init(this)
+        Social.refreshStats()
+        Account.handleCallback(intent?.data, false)
         Push.ensureChannel(this)
         Push.subscribe()
         val tab = intent.getStringExtra("tab")
@@ -23,6 +26,11 @@ class MainActivity : ComponentActivity() {
         val demo = intent.getStringExtra("demo")
         if (intent.getStringExtra("ob") == "skip") getSharedPreferences("mas", MODE_PRIVATE).edit().putBoolean("onboarded", true).apply()
         setContent { StoreApp(tick, tab, open, get, demo) }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        Account.handleCallback(intent.data, false)
     }
 
     override fun onResume() {
