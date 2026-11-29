@@ -71,16 +71,16 @@
     }
   ],
   "store": {
-    "version": "1.4.0",
-    "versionCode": 7,
+    "version": "1.5.0",
+    "versionCode": 8,
     "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apk/mas-store.apk",
-    "size": 12302791,
-    "sha256": "1a337cfcffbdd814d765ee2147cda6d816ca55a468b6fd13006331cca7908377",
+    "size": 12335807,
+    "sha256": "520590c66f5b6d7393e3d9fba95909a69409d7bbaea0d797461a74afedc724e4",
     "force": false,
     "minVersionCode": 0,
     "notes": {
-      "en": "New luxurious glass design (deep navy with cyan, blue and purple), and the update size is now shown on update buttons and in the update sheet.",
-      "ar": "تصميم زجاجي فخم جديد (كحلي غامق بألوان سماوي وأزرق وبنفسجي)، وحجم التحديث بقى ظاهر على زر التحديث وفي نافذة التحديث."
+      "en": "Accounts: sign in with email to rate apps (1 to 5 stars), comment, report comments, and see download counts. Browsing and downloading still work without an account. You can delete your account from Settings.",
+      "ar": "حسابات: سجّل بالإيميل عشان تقيّم التطبيقات (من 1 لـ 5 نجوم)، تعلّق، تبلّغ عن تعليق، وتشوف عدد التحميلات. التصفح والتحميل شغالين من غير حساب. وتقدر تحذف حسابك من الإعدادات."
     }
   }
 }
