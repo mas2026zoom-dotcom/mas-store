@@ -1,0 +1,98 @@
+name: Mirror game APK
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: mirror-game
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the source APK
+        id: mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          SRC=https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk
+          PIN=fd6c20bdf8150b6296b7617f78f72fb7906d9f127cf0ee77e4e123f1787005c8
+          curl -fsSL "$SRC" -o /tmp/microbus.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs /tmp/microbus.apk > /tmp/cert.txt
+          if ! grep -qi "certificate SHA-256 digest: $PIN" /tmp/cert.txt; then echo "Signing certificate does not match the pinned one. Not mirroring."; cat /tmp/cert.txt; exit 1; fi
+          "$BT/aapt2" dump badging /tmp/microbus.apk | head -1 > /tmp/badge.txt
+          cat /tmp/badge.txt
+          python3 - <<'PY'
+          import json, re, hashlib, os
+          badge = open('/tmp/badge.txt').read()
+          pkg = re.search(r"name='([^']+)'", badge).group(1)
+          code = int(re.search(r"versionCode='(\d+)'", badge).group(1))
+          name = re.search(r"versionName='([^']+)'", badge).group(1)
+          if pkg != 'com.mas.microbus':
+              raise SystemExit('unexpected package ' + pkg)
+          data = open('/tmp/microbus.apk', 'rb').read()
+          sha = hashlib.sha256(data).hexdigest()
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          changed = False
+          if code < e.get('versionCode', 0):
+              print('Source versionCode is lower than the catalog, skipping')
+          elif code == e.get('versionCode') and sha == e.get('sha256') and '/mas-store/releases/' in e.get('apk', ''):
+              print('Catalog already up to date')
+          else:
+              changed = True
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('changed=%s\ncode=%d\nname=%s\nsha=%s\nsize=%d\n' % ('true' if changed else 'false', code, name, sha, len(data)))
+          PY
+      - name: Publish stable release asset
+        if: steps.mirror.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.mirror.outputs.code }}
+          VNAME: ${{ steps.mirror.outputs.name }}
+        run: |
+          set -e
+          TAG="microbus-v$CODE"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/microbus.apk --clobber
+          else
+            gh release create "$TAG" /tmp/microbus.apk --title "Microbus Driver 3D $VNAME" --notes "Verified copy (package and signing certificate checked) of the game APK, versionCode $CODE."
+          fi
+      - name: Update the catalog
+        if: steps.mirror.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.mirror.outputs.code }}
+          VNAME: ${{ steps.mirror.outputs.name }}
+          SHA: ${{ steps.mirror.outputs.sha }}
+          SIZE: ${{ steps.mirror.outputs.size }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          e['version'] = os.environ['VNAME']
+          e['versionCode'] = int(os.environ['CODE'])
+          e['size'] = int(os.environ['SIZE'])
+          e['sha256'] = os.environ['SHA']
+          e['apk'] = 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v%s/microbus.apk' % os.environ['CODE']
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/apps.json
+          git commit -m "Mirror Microbus Driver 3D $VNAME ($CODE)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run notify.yml -f real=true
