@@ -2,6 +2,11 @@ name: Notify new apps and updates
 
 on:
   workflow_dispatch:
+    inputs:
+      real:
+        description: compare the catalog and notify (true) or send a test (false)
+        required: false
+        default: 'false'
   push:
     branches: [main]
     paths: ['catalog/apps.json']
@@ -17,6 +22,7 @@ jobs:
         env:
           FCM_SA: ${{ secrets.FCM_SERVICE_ACCOUNT }}
           EVENT: ${{ github.event_name }}
+          REAL: ${{ inputs.real }}
         run: |
           if [ -z "$FCM_SA" ]; then echo "FCM_SERVICE_ACCOUNT not set, skipping"; exit 0; fi
           pip install --quiet google-auth requests
@@ -36,7 +42,7 @@ jobs:
                   headers={'Authorization': 'Bearer ' + creds.token},
                   json={'message': {'topic': 'store', 'data': {'title': title, 'body': body, 'appId': app_id}, 'android': {'priority': 'HIGH'}}})
               print(app_id, r.status_code, r.text[:200])
-          if os.environ.get('EVENT') == 'workflow_dispatch':
+          if os.environ.get('EVENT') == 'workflow_dispatch' and os.environ.get('REAL') != 'true':
               send('MAS STORE', 'Test notification: push is working', '')
               raise SystemExit(0)
           for a in new:
