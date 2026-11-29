@@ -121,8 +121,8 @@ val LocalAr = compositionLocalOf { false }
 val LocalDark = compositionLocalOf { true }
 val LocalTick = compositionLocalOf { 0 }
 
-@Composable fun accent(): Color = if (LocalDark.current) Color(0xFFF2F2F3) else Color(0xFF2A2B2E)
-@Composable fun onAccent(): Color = if (LocalDark.current) Color(0xFF1E1F22) else Color.White
+@Composable fun accent(): Color = if (LocalDark.current) Color(0xFF5CD6FF) else Color(0xFF2F63F5)
+@Composable fun onAccent(): Color = if (LocalDark.current) Color(0xFF04101C) else Color.White
 
 @Composable
 fun tr(en: String, ar: String): String = if (LocalAr.current) ar else en
@@ -133,10 +133,10 @@ fun sizeText(bytes: Long, ar: Boolean): String {
     return String.format(Locale.ROOT, "%.1f", mb) + if (ar) " م.ب" else " MB"
 }
 
-@Composable fun bgColor(): Color = if (LocalDark.current) Color(0xFF1E1F22) else Color(0xFFF5F7FA)
-@Composable fun textColor(): Color = if (LocalDark.current) Color(0xFFF4F4F5) else Color(0xFF17181A)
-@Composable fun subColor(): Color = if (LocalDark.current) Color.White.copy(alpha = 0.58f) else Color(0xFF17181A).copy(alpha = 0.55f)
-@Composable fun hairline(): Color = if (LocalDark.current) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.07f)
+@Composable fun bgColor(): Color = if (LocalDark.current) Color(0xFF060A17) else Color(0xFFF2F5FC)
+@Composable fun textColor(): Color = if (LocalDark.current) Color(0xFFF2F6FF) else Color(0xFF0E1426)
+@Composable fun subColor(): Color = if (LocalDark.current) Color(0xFF9FB0D8).copy(alpha = 0.92f) else Color(0xFF0E1426).copy(alpha = 0.58f)
+@Composable fun hairline(): Color = if (LocalDark.current) Color(0xFF8FB4FF).copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.07f)
 
 /** Press feedback: springy scale-down, no ripple. */
 fun Modifier.pressScale(onClick: () -> Unit): Modifier = composed {
@@ -177,10 +177,10 @@ fun Modifier.liveGlass(source: GraphicsLayer, shape: Shape, blur: Float = 40f, t
     val dark = LocalDark.current
     val blurLayer = rememberGraphicsLayer()
     var pos by remember { mutableStateOf(GOffset.Zero) }
-    val tint = if (dark) Color(0xFF2B2C30).copy(alpha = tintAlpha) else Color.White.copy(alpha = tintAlpha)
+    val tint = if (dark) Color(0xFF111A35).copy(alpha = tintAlpha) else Color.White.copy(alpha = tintAlpha)
     val edge = if (dark) Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.06f)))
         else Brush.verticalGradient(listOf(Color.White, Color(0xFFD5DAE1).copy(alpha = 0.8f)))
-    val t2 = if (dark) Color(0xFF2B2C30).copy(alpha = tintAlpha.coerceAtLeast(0.86f)) else Color.White.copy(alpha = tintAlpha.coerceAtLeast(0.88f))
+    val t2 = if (dark) Color(0xFF111A35).copy(alpha = tintAlpha.coerceAtLeast(0.86f)) else Color.White.copy(alpha = tintAlpha.coerceAtLeast(0.88f))
     return this.clip(shape)
         .drawBehind { drawRect(t2) }
         .border(BorderStroke(0.8.dp, edge), shape)
@@ -191,12 +191,12 @@ fun Modifier.glass(radius: Int = 20, strong: Boolean = false): Modifier {
     val dark = LocalDark.current
     val shape = RoundedCornerShape(radius.dp)
     val fill = if (dark) Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = if (strong) 0.13f else 0.09f), Color.White.copy(alpha = 0.04f))
+        listOf(Color(0xFF9DB8FF).copy(alpha = if (strong) 0.16f else 0.11f), Color(0xFF6C7DFF).copy(alpha = 0.035f))
     ) else Brush.verticalGradient(
         listOf(Color.White.copy(alpha = if (strong) 0.95f else 0.80f), Color.White.copy(alpha = 0.55f))
     )
     val stroke = Brush.verticalGradient(
-        if (dark) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.05f))
+        if (dark) listOf(Color(0xFF5CD6FF).copy(alpha = 0.34f), Color(0xFF9B6BFF).copy(alpha = 0.10f))
         else listOf(Color.White, Color(0xFFDDE1E7).copy(alpha = 0.7f))
     )
     return this.clip(shape).background(fill).border(BorderStroke(0.8.dp, stroke), shape)
@@ -321,14 +321,14 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
 fun Ambient() {
     val dark = LocalDark.current
     Canvas(Modifier.fillMaxSize()) {
-        val a = if (dark) 0.16f else 0.65f
+        val a = if (dark) 0.34f else 0.30f
         fun blob(c: Color, x: Float, y: Float, r: Float) = drawCircle(
             Brush.radialGradient(listOf(c.copy(alpha = a), Color.Transparent), Offset(size.width * x, size.height * y), size.width * r),
             radius = size.width * r, center = Offset(size.width * x, size.height * y)
         )
-        blob(Color.White, 0.05f, 0.0f, 0.85f)
-        blob(if (dark) Color(0xFF9AA0A8) else Color(0xFFCBD2DB), 1.0f, 0.5f, 0.7f)
-        blob(if (dark) Color.White else Color(0xFFE3E7EE), 0.0f, 1.0f, 0.6f)
+        blob(Color(0xFF4F8CFF), 1.0f, 0.0f, 0.95f)
+        blob(Color(0xFF9B6BFF), 0.0f, 0.55f, 0.8f)
+        blob(Color(0xFF22D3EE), 0.85f, 1.0f, 0.75f)
     }
 }
 
@@ -369,8 +369,11 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
     val dark = LocalDark.current
     val shape = RoundedCornerShape(50)
     val base = if (dark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.07f)
-    val h = if (large) 40 else 30
-    val w = if (large) 128 else 76
+    val isUpd = installed != null && !upToDate && dl !is Dl.Ready && dl !is Dl.Err
+    val useGrad = !upToDate
+    if (isUpd && app.size > 0) label = label + " · " + sizeText(app.size, LocalAr.current)
+    val h = if (large) 42 else 32
+    val w = if (isUpd && app.size > 0) (if (large) 200 else 132) else if (large) 138 else 82
     if (dl is Dl.Prog) {
         Box(modifier.height(h.dp).width(w.dp), contentAlignment = Alignment.Center) {
             ProgressRing(frac, if (large) 40 else 32)
@@ -378,7 +381,9 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
         return
     }
     Box(
-        modifier.height(h.dp).width(w.dp).clip(shape).background(base).pressScale {
+        modifier.height(h.dp).width(w.dp).clip(shape).background(base)
+            .then(if (useGrad) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))) else Modifier)
+            .pressScale {
             when {
                 upToDate -> Downloads.open(ctx, app.pkg)
                 dl is Dl.Ready && java.io.File(dl.path).exists() -> Downloads.install(ctx, dl.path)
@@ -388,8 +393,8 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
         contentAlignment = Alignment.Center
     ) {
         Text(
-            label, color = accent(),
-            fontWeight = FontWeight.Bold, fontSize = if (large) 15.sp else 13.sp, maxLines = 1
+            label, color = if (useGrad) Color.White else accent(),
+            fontWeight = FontWeight.Bold, fontSize = if (large) 15.sp else 12.5.sp, maxLines = 1
         )
     }
 }
@@ -528,8 +533,8 @@ fun Hero(app: AppItem, onClick: () -> Unit) {
         val shape = RoundedCornerShape(26.dp)
     Box(
         Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(330.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF38393D), Color(0xFF1A1B1E), Color(0xFF121315))))
-            .border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f)), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF223566), Color(0xFF0E1630), Color(0xFF070B1A))))
+            .border(BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0xFF5CD6FF).copy(alpha = 0.55f), Color(0xFF9B6BFF).copy(alpha = 0.18f)))), shape)
             .pressScale(onClick)
     ) {
         Box(
@@ -746,7 +751,9 @@ fun DetailScreen(app: AppItem, onBack: () -> Unit, onShot: (List<String>, Int) -
             }
             val wn = app.whatsNew.get(ar)
             if (wn.isNotBlank()) {
-                SectionTitle(tr("What's New", "الجديد"), tr("Version ", "الإصدار ") + app.version)
+                val instV = Downloads.installedVersion(ctx, app.pkg)
+                val updSize = if (instV != null && instV < app.versionCode && app.size > 0) "  ·  " + tr("Update size ", "حجم التحديث ") + sizeText(app.size, ar) else ""
+                SectionTitle(tr("What's New", "الجديد"), tr("Version ", "الإصدار ") + app.version + updSize)
                 Text(wn, color = textColor().copy(alpha = 0.85f), fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 22.dp))
             }
             SectionTitle(tr("About", "نبذة"))
@@ -879,6 +886,12 @@ fun UpdateSheet(store: StoreInfo, forced: Boolean, onLater: () -> Unit) {
             Text(tr("Update available", "تحديث جديد متاح"), color = textColor(), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(4.dp))
             Text("MAS STORE  v" + store.version, color = subColor(), fontSize = 13.sp)
+            if (store.size > 0) {
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.clip(RoundedCornerShape(50)).background(accent().copy(alpha = 0.14f)).padding(horizontal = 14.dp, vertical = 6.dp)) {
+                    Text(tr("Update size: ", "حجم التحديث: ") + sizeText(store.size, ar), color = accent(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
             val notes = store.notes.get(ar)
             if (notes.isNotBlank()) {
                 Spacer(Modifier.height(12.dp))
@@ -953,7 +966,7 @@ fun SettingsScreen(apps: List<AppItem>, store: StoreInfo?, needUpdate: Boolean, 
                     Text(tr("Everything is up to date.", "كل التطبيقات والألعاب محدّثة."), color = subColor(), fontSize = 14.sp)
                 } else {
                     Text(
-                        tr("${updates.size} updates are ready.", "فيه ${updates.size} تحديثات جاهزة."),
+                        tr("${updates.size} updates are ready (${sizeText(updates.sumOf { it.size }, false)}).", "فيه ${updates.size} تحديثات جاهزة (${sizeText(updates.sumOf { it.size }, true)})."),
                         color = textColor(), fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(10.dp))
@@ -1076,7 +1089,7 @@ fun Onboarding(onDone: () -> Unit) {
 fun Modifier.sheetSurface(): Modifier {
     val dark = LocalDark.current
     val s = RoundedCornerShape(30.dp)
-    return this.clip(s).background(if (dark) Color(0xFF2A2B2E) else Color.White).border(BorderStroke(0.8.dp, hairline()), s)
+    return this.clip(s).background(if (dark) Color(0xFF10182F) else Color.White).border(BorderStroke(1.dp, Brush.verticalGradient(if (dark) listOf(Color(0xFF5CD6FF).copy(alpha = 0.4f), Color(0xFF9B6BFF).copy(alpha = 0.12f)) else listOf(Color(0xFFDDE3F2), Color(0xFFDDE3F2)))), s)
 }
 
 
