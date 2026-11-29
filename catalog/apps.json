@@ -105,16 +105,16 @@
     }
   ],
   "store": {
-    "version": "1.5.0",
-    "versionCode": 8,
+    "version": "1.5.1",
+    "versionCode": 9,
     "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apk/mas-store.apk",
-    "size": 12336539,
-    "sha256": "ab263e2a46edfc567b82182c61a2d63866aa2bc56e0dff8220171a78adca3c60",
+    "size": 12320239,
+    "sha256": "97a5b09ddca60a19cb8ab8553cecb0d543a993b090524a8f795faadb6f744453",
     "force": false,
     "minVersionCode": 0,
     "notes": {
-      "en": "Accounts: sign in with email to rate apps (1 to 5 stars), comment, report comments, and see download counts. Browsing and downloading still work without an account. You can delete your account from Settings.",
-      "ar": "حسابات: سجّل بالإيميل عشان تقيّم التطبيقات (من 1 لـ 5 نجوم)، تعلّق، تبلّغ عن تعليق، وتشوف عدد التحميلات. التصفح والتحميل شغالين من غير حساب. وتقدر تحذف حسابك من الإعدادات."
+      "en": "Faster and snappier. Downloads now show a horizontal progress bar with a cancel button. Download counts only add up after the install really finishes. Game screenshots show in landscape.",
+      "ar": "أسرع وأخف. التحميل دلوقتي بشريط أفقي وزرار إلغاء. عدّاد التحميلات بيزيد بس لما التثبيت يخلص فعلًا. لقطات الألعاب بتظهر بالعرض."
     }
   }
 }
