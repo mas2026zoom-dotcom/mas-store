@@ -98,8 +98,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Garage with colors and upgrades, P/D/R gears and ignition, fuel and stations, walking pedestrians, night lighting and street lamps, Arabic voice lines, better van.",
-        "ar": "نسخة 1.0.13: جراج وألوان وتطويرات، فتيس P/D/R ومفتاح تشغيل، بنزين ومحطات، مشاة بيمشوا، إضاءة ليل وأعمدة نور، أصوات عربي، وشكل ميكروباص أحسن."
+        "en": "Full sound (engine, horn, traffic, crowd), fuel percentage, headlights button, fullscreen, smoother play, pause menu, autosave and backup.",
+        "ar": "نسخة 1.0.15: أصوات كاملة (محرك وكلاكس وزحمة وناس)، نسبة البنزين، زر الكشافات، ملء الشاشة، سلاسة أكتر، قايمة (إيقاف وجراج وخروج)، حفظ تلقائي للتقدم ونسخة احتياطية."
       },
       "featured": false
     }
