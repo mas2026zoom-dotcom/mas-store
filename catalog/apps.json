@@ -88,11 +88,11 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-2.png",
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-3.png"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v19/microbus.apk",
-      "version": "1.0.19",
-      "versionCode": 19,
-      "size": 3311670,
-      "sha256": "34692332d9f4bce6896add2a843ad514f7a9b67120bfc4f209f169e08c3ab8b8",
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v20/microbus.apk",
+      "version": "1.0.20",
+      "versionCode": 20,
+      "size": 3315906,
+      "sha256": "7d4862e8fd6c2533fb78d6a6a4c67bd9b1235f8de7776b9593a7dfb857023653",
       "description": {
         "en": "Take the wheel of a microbus and work the routes. Stop for waiting passengers, drop them off and collect the fare. Smooth driving earns tips, crashes cut them. 3D city streets, traffic, a day and night cycle with headlights, and touch controls: steering, gas, brake, handbrake and horn. Working traffic lights; running a red costs a 20 EGP fine.",
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
