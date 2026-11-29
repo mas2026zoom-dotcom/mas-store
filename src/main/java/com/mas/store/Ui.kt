@@ -730,6 +730,8 @@ fun DetailScreen(app: AppItem, onBack: () -> Unit, onShot: (List<String>, Int) -
                     Box(Modifier.width(0.8.dp).height(28.dp).background(hairline()))
                     Stat(tr("SIZE", "الحجم"), sizeText(app.size, ar))
                     Box(Modifier.width(0.8.dp).height(28.dp).background(hairline()))
+                    Stat(tr("DOWNLOADS", "التحميلات"), (Social.stats[app.id]?.downloads ?: 0L).toString())
+                    Box(Modifier.width(0.8.dp).height(28.dp).background(hairline()))
                     Stat(tr("CATEGORY", "القسم"), if (app.category == "game") tr("Game", "لعبة") else tr("App", "تطبيق"))
                 }
             }
@@ -765,6 +767,7 @@ fun DetailScreen(app: AppItem, onBack: () -> Unit, onShot: (List<String>, Int) -
                 if (expanded) tr("less", "أقل") else tr("more", "المزيد"), color = accent(), fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 6.dp).pressScale { expanded = !expanded }
             )
+            ReviewsSection(app)
             SectionTitle(tr("Information", "معلومات"))
             Column(Modifier.padding(horizontal = 18.dp).fillMaxWidth().glass(20).padding(horizontal = 16.dp)) {
                 InfoRow(tr("Developer", "المطوّر"), "MAS")
@@ -928,6 +931,7 @@ fun SettingsScreen(apps: List<AppItem>, store: StoreInfo?, needUpdate: Boolean, 
     val off = tr("Off", "مقفول")
     LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
         item { Header(tr("Settings", "الإعدادات"), "MAS STORE") }
+        item { Box(Modifier.padding(horizontal = 18.dp).padding(bottom = 14.dp)) { AccountCard() } }
         item {
             Column(Modifier.padding(horizontal = 18.dp).fillMaxWidth().glass(26).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
