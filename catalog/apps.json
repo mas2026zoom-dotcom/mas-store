@@ -68,6 +68,40 @@
         "ar": "تم تجديد تصميم كل تبويبات لوحة الإدارة: الطلبات والباقات والاشتراكات وإعدادات الدفع وسجل النشاط بنفس الستايل الزجاجي."
       },
       "featured": false
+    },
+    {
+      "id": "microbus",
+      "package": "com.mas.microbus",
+      "name": {
+        "en": "Microbus Driver 3D",
+        "ar": "سواق الميكروباص 3D"
+      },
+      "subtitle": {
+        "en": "Drive a microbus through a 3D city",
+        "ar": "قيادة ميكروباص حقيقية في شوارع المدينة"
+      },
+      "category": "game",
+      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
+      "color": "#E5493A",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-1.png",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-2.png",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-3.png"
+      ],
+      "apk": "https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk",
+      "version": "1.0.7",
+      "versionCode": 7,
+      "size": 3284682,
+      "sha256": "8d01f6120cf5ce6a6462ae17a92e2deebf5587b076cbac2d28a6138191fc2128",
+      "description": {
+        "en": "Take the wheel of a microbus and work the routes. Stop for waiting passengers, drop them off and collect the fare. Smooth driving earns tips, crashes cut them. 3D city streets, traffic, a day and night cycle with headlights, and touch controls: steering, gas, brake, handbrake and horn.",
+        "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس."
+      },
+      "whatsNew": {
+        "en": "First version: city, passengers, fares and tips, day and night.",
+        "ar": "النسخة الأولى: مدينة، ركاب، أجرة وبقشيش، نهار وليل."
+      },
+      "featured": false
     }
   ],
   "store": {
