@@ -49,6 +49,10 @@ go --es demo update; shot 11c-update-light
 go --es open alsalah; shot 12-detail-light
 adb shell input swipe 540 1800 540 600 500; sleep 2; shot 13-detail-scrolled-light
 adb shell cmd uimode night yes || true
+go --es open alsalah --es demo dlprog; shot 14a-dl-detail
+go --es tab apps --es demo dlprog; shot 14b-dl-list
+go --es tab games --es open microbus --es demo dlprog; shot 14c-game-detail
+adb shell input swipe 540 1800 540 300 500; sleep 2; shot 14d-game-bottom
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow || true
 adb shell am start -S -n $PKG/.MainActivity --es open alsalah --es get 1 > /dev/null 2>&1
 sleep 4; shot 14-download-progress
