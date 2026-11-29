@@ -238,7 +238,7 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
         if (remote != null) apps = remote
         if (demo == "update" || demo == "force") {
             Meta.store = StoreInfo(
-                "1.2.0", 999, "", 0, "", demo == "force", 0,
+                "1.2.0", 999, "", 12302791L, "", demo == "force", 0,
                 L("A new look, faster downloads and a Settings page.", "شكل جديد، تحميل أسرع، وصفحة إعدادات.")
             )
         }
