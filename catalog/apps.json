@@ -88,7 +88,7 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-2.png",
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-3.png"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk",
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v9/microbus.apk",
       "version": "1.0.9",
       "versionCode": 9,
       "size": 3285698,
