@@ -1,0 +1,81 @@
+name: Publish Study app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the APK from staged parts and verify it
+        id: v
+        run: |
+          set -e
+          cat staging/study/part-* | base64 -d > /tmp/study.apk
+          SHA=$(sha256sum /tmp/study.apk | cut -d' ' -f1)
+          [ "$SHA" = "95b7814eb158522d0f9ffff1b64d2825948623b3179c9eb33f4ef593814cb658" ] || { echo "sha256 mismatch: $SHA"; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs /tmp/study.apk > /tmp/cert.txt
+          cat /tmp/cert.txt
+          grep -qi "certificate SHA-256 digest: 2ddc427296e6ae54262cca09731e298d0bdc84f15db38636bc2c9e1d8056e581" /tmp/cert.txt || { echo "cert mismatch"; exit 1; }
+          "$BT/aapt2" dump badging /tmp/study.apk | head -1 | tee /tmp/badge.txt
+          grep -q "name='com.mas.study'" /tmp/badge.txt
+          grep -q "versionCode='1'" /tmp/badge.txt
+          "$BT/aapt2" dump permissions /tmp/study.apk | tee /tmp/perm.txt
+          if grep -qi INTERNET /tmp/perm.txt; then echo "unexpected INTERNET permission"; exit 1; fi
+      - name: Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view study-v1 >/dev/null 2>&1; then
+            gh release upload study-v1 /tmp/study.apk --clobber
+          else
+            gh release create study-v1 /tmp/study.apk --title "Study 1.0" --notes "Verified copy (sha256, package, signing certificate checked) of the Study APK, versionCode 1."
+          fi
+      - name: Assets, catalog entry, cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p store-assets/study
+          for n in shot-1.jpg shot-2.jpg shot-3.jpg shot-4.jpg shot-5.jpg icon.png; do base64 -d staging/study/$n.b64 > store-assets/study/$n; done
+          python3 - <<'PY'
+          import json
+          R = 'https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/'
+          cat = json.load(open('catalog/apps.json'))
+          e = {
+            'id': 'study', 'package': 'com.mas.study',
+            'name': {'en': 'Study', 'ar': 'مذاكرة'},
+            'subtitle': {'en': 'Offline study companion', 'ar': 'رفيقك في المذاكرة من غير نت'},
+            'category': 'app',
+            'icon': R + 'icon.png', 'color': '#E9B96A',
+            'screenshots': [R + 'shot-%d.jpg' % i for i in range(1, 6)],
+            'apk': 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v1/study.apk',
+            'version': '1.0', 'versionCode': 1, 'size': 3814647,
+            'sha256': '95b7814eb158522d0f9ffff1b64d2825948623b3179c9eb33f4ef593814cb658',
+            'description': {
+              'en': 'Study keeps your course material in one place: laws and summaries, solved questions with instant correction, and a 5-day study plan with tasks you tick off. Your progress stays on your phone. The app needs no internet and asks for no internet permission.',
+              'ar': 'مذاكرة بتجمع مواد الترم في مكان واحد: قوانين وملخصات، أسئلة محلولة بتصحيح فوري، وخطة مذاكرة 5 أيام بمهام بتعلّم عليها. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت.'
+            },
+            'whatsNew': {'en': 'First version.', 'ar': 'النسخة الأولى.'},
+            'featured': False
+          }
+          apps = [a for a in cat['apps'] if a['id'] != 'study']
+          apps.append(e)
+          cat['apps'] = apps
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git rm -rq staging/study
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-assets/study catalog/apps.json
+          git commit -m "Publish Study 1.0 (code 1)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run notify.yml -f real=true
