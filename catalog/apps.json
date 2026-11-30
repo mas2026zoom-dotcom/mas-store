@@ -84,14 +84,13 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s5.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s6.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s7.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v26-s8.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s6.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v27-s7.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v26/microbus.apk",
       "version": "1.0.26",
@@ -103,8 +102,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Button order as requested (gas, brake, horn, lights, camera, handbrake, key), redesigned steering wheel, smoothness and shop improvements.",
-        "ar": "نسخة 1.0.26: ترتيب الأزرار زي ما طلبت (بنزين، فرامل، كلاكس، كشاف، كاميرا، !، مفتاح)، عجلة قيادة جديدة، وتحسينات في السلاسة والمحلات."
+        "en": "HUD redesign: smaller, consistent top-left cluster, no crowding.",
+        "ar": "نسخة 1.0.27: إعادة تصميم الجزء العلوي الشمال (الخريطة والعداد والتعشيق) أصغر ومتناسق وبدون زحمة."
       },
       "featured": false
     },
