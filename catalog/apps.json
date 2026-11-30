@@ -118,24 +118,27 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/icon.png",
       "color": "#E9B96A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s5.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s6.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s7.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v5-s8.jpg"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v3/study.apk",
-      "version": "1.1.1",
-      "versionCode": 3,
-      "size": 3879359,
-      "sha256": "c187310f25c76967c826fd4a257bb55f2c82df2dc826dc16fe699ec211c49322",
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v5/study.apk",
+      "version": "1.2.1",
+      "versionCode": 5,
+      "size": 3880463,
+      "sha256": "f15665f947ab56b92661bd4243636d4cb3c707a9fcb03cf25e9b3d46fdb36717",
       "description": {
         "en": "Study keeps your course material in one place: laws and summaries, solved questions with instant correction, and a 5-day study plan with tasks you tick off. Your progress stays on your phone. The app needs no internet and asks for no internet permission.",
         "ar": "مذاكرة بتجمع مواد الترم في مكان واحد: قوانين وملخصات، أسئلة محلولة بتصحيح فوري، وخطة مذاكرة 5 أيام بمهام بتعلّم عليها. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت."
       },
       "whatsNew": {
-        "en": "All lectures in full with formatting and summaries, an all-formulas tab for Investment labeled by lecture, and exercises per lecture.",
-        "ar": "نسخة 1.1: كل المحاضرات كاملة بتنسيق وملخص، تبويب كل قوانين الاستثمار مع رقم المحاضرة، وتمارين مربوطة بكل محاضرة."
+        "en": "Tables and code rebuilt as clear cards, no clipped code, bigger type, section index per lecture, SQL result numbers in correct order.",
+        "ar": "نسخة 1.2.1: الجداول والكود اتنسقوا من جديد، كروت واضحة، مفيش كود مقطوع، خط أكبر، فهرس لكل محاضرة، وأرقام SQL بترتيبها الصح."
       },
       "featured": false
     }
