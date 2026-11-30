@@ -98,8 +98,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Manual gearbox with clutch (gears 1-7 and R) and automatic option in settings, points and levels, 30 EGP fare rising 10 per level, point penalties, longer green lights, speed bumps, real street names with a big map, and graphics upgrades.",
-        "ar": "نسخة 1.0.20: ناقل حركة مانيوال بدبرياج وسرعات من 1 لـ 7 وR مع اختيار أوتوماتيك من الإعدادات، نقاط ومستويات، أجرة 30 جنيه وتزيد 10 كل مستوى، خصم نقاط للمخالفات، إشارات أطول، مطبات، أسماء شوارع حقيقية وخريطة كبيرة، وتحسينات في الجرافكس."
+        "en": "New button layout, gear panel above steering, points panel above gas and brake, smoother motion, resolution 144p to 1080p and frame rate 30 to 120 FPS options.",
+        "ar": "نسخة 1.0.21: ترتيب جديد للأزرار (كلاكس وكاميرا وكشاف جنب الدبرياج)، لوحة الغيارات فوق أسهم القيادة، النقاط فوق البنزين والفرامل، سلاسة أعلى، وخيارات دقة من 144p لـ 1080p وفريمات من 30 لـ 120."
       },
       "featured": false
     },
