@@ -93,18 +93,18 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v28-s7.jpg",
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v28-s8.jpg"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v38/microbus.apk",
-      "version": "1.0.38",
-      "versionCode": 38,
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v40/microbus.apk",
+      "version": "1.0.29",
+      "versionCode": 40,
       "size": 4647393,
-      "sha256": "789341aaddfe4e1bce329848815291800d08c458a1042d20754349e7a4da6911",
+      "sha256": "6fb17f770ca7a72386df8a561c1ad8ae7ecd5c378e5e9f343daf47fdf42828b0",
       "description": {
         "en": "Take the wheel of a microbus and work the routes. Stop for waiting passengers, drop them off and collect the fare. Smooth driving earns tips, crashes cut them. 3D city streets, traffic, a day and night cycle with headlights, and touch controls: steering, gas, brake, handbrake and horn. Working traffic lights; running a red costs a 20 EGP fine.",
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Version 1.0.38: Real Egyptian voice clips for passengers and the driver (male, female, older), with a mute toggle in the menu.",
-        "ar": "نسخة 1.0.38: أصوات مصرية حقيقية للركاب والسواق (ذكر وأنثى وكبير في السن)، وتقدر تكتمها من قايمة الأصوات."
+        "en": "Version 1.0.29: Real Egyptian voice clips for passengers and the driver (male, female, older), with a mute toggle in the menu.",
+        "ar": "نسخة 1.0.29: أصوات مصرية حقيقية للركاب والسواق (ذكر وأنثى وكبير في السن)، وتقدر تكتمها من قايمة الأصوات."
       },
       "featured": false
     },
