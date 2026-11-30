@@ -102,6 +102,42 @@
         "ar": "نسخة 1.0.20: ناقل حركة مانيوال بدبرياج وسرعات من 1 لـ 7 وR مع اختيار أوتوماتيك من الإعدادات، نقاط ومستويات، أجرة 30 جنيه وتزيد 10 كل مستوى، خصم نقاط للمخالفات، إشارات أطول، مطبات، أسماء شوارع حقيقية وخريطة كبيرة، وتحسينات في الجرافكس."
       },
       "featured": false
+    },
+    {
+      "id": "study",
+      "package": "com.mas.study",
+      "name": {
+        "en": "Study",
+        "ar": "مذاكرة"
+      },
+      "subtitle": {
+        "en": "Offline study companion",
+        "ar": "رفيقك في المذاكرة من غير نت"
+      },
+      "category": "app",
+      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/icon.png",
+      "color": "#E9B96A",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-5.jpg"
+      ],
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v1/study.apk",
+      "version": "1.0",
+      "versionCode": 1,
+      "size": 3814647,
+      "sha256": "95b7814eb158522d0f9ffff1b64d2825948623b3179c9eb33f4ef593814cb658",
+      "description": {
+        "en": "Study keeps your course material in one place: laws and summaries, solved questions with instant correction, and a 5-day study plan with tasks you tick off. Your progress stays on your phone. The app needs no internet and asks for no internet permission.",
+        "ar": "مذاكرة بتجمع مواد الترم في مكان واحد: قوانين وملخصات، أسئلة محلولة بتصحيح فوري، وخطة مذاكرة 5 أيام بمهام بتعلّم عليها. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت."
+      },
+      "whatsNew": {
+        "en": "First version.",
+        "ar": "النسخة الأولى."
+      },
+      "featured": false
     }
   ],
   "store": {
