@@ -118,24 +118,24 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/icon.png",
       "color": "#E9B96A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/shot-5.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v3-s5.jpg"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v1/study.apk",
-      "version": "1.0",
-      "versionCode": 1,
-      "size": 3814647,
-      "sha256": "95b7814eb158522d0f9ffff1b64d2825948623b3179c9eb33f4ef593814cb658",
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v3/study.apk",
+      "version": "1.1.1",
+      "versionCode": 3,
+      "size": 3879359,
+      "sha256": "c187310f25c76967c826fd4a257bb55f2c82df2dc826dc16fe699ec211c49322",
       "description": {
         "en": "Study keeps your course material in one place: laws and summaries, solved questions with instant correction, and a 5-day study plan with tasks you tick off. Your progress stays on your phone. The app needs no internet and asks for no internet permission.",
         "ar": "مذاكرة بتجمع مواد الترم في مكان واحد: قوانين وملخصات، أسئلة محلولة بتصحيح فوري، وخطة مذاكرة 5 أيام بمهام بتعلّم عليها. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت."
       },
       "whatsNew": {
-        "en": "First version.",
-        "ar": "النسخة الأولى."
+        "en": "All lectures in full with formatting and summaries, an all-formulas tab for Investment labeled by lecture, and exercises per lecture.",
+        "ar": "نسخة 1.1: كل المحاضرات كاملة بتنسيق وملخص، تبويب كل قوانين الاستثمار مع رقم المحاضرة، وتمارين مربوطة بكل محاضرة."
       },
       "featured": false
     }
