@@ -1,0 +1,50 @@
+name: Game 1.13.0 final
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the source APK first
+        run: |
+          set -e
+          curl -fsSL https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk -o /tmp/microbus.apk
+          SHA=$(sha256sum /tmp/microbus.apk | cut -d' ' -f1)
+          echo "$SHA"
+          [ "$SHA" = "98689b2cda532c55751e83db857aa135e8446a1196aacf6326a1db4ae1ff55a9" ] || { echo "sha mismatch, aborting"; exit 1; }
+          [ "$(stat -c %s /tmp/microbus.apk)" = "109609063" ]
+      - name: Screenshots and catalog text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p store-assets/microbus
+          for i in 1 2 3; do base64 -d staging/game58/g$i.jpg.b64 > store-assets/microbus/v1130-s$i.jpg; done
+          python3 - <<'PY'
+          import json
+          R = 'https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/'
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          e['screenshots'] = [R + 'v1130-s%d.jpg' % i for i in range(1, 4)]
+          e['whatsNew'] = {
+            'en': 'Final version 1.13.0: AI competitor microbuses run the named lines and queue in turn at terminals, a bigger and more realistic terminal with crowds and clear green loading signs, real town street layouts, new brick and metal textures, and a map you can freely pan and zoom.',
+            'ar': 'النسخة النهائية 1.13.0: ميكروباصات منافسة بالذكاء الاصطناعي شغالة على الخطوط وبتواقف بالدور في الموقف، موقف أكبر وأكثر واقعية فيه ناس ولافتات ركوب خضرا واضحة، شوارع البلاد الحقيقية، خامات طوب وصاج جديدة، وخريطة تتحرك وتزوّم بحرية.'
+          }
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git rm -rq staging/game58
+          git rm -q store-assets/microbus/v161-s*.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-assets/microbus catalog/apps.json
+          git commit -m "Game 1.13.0 final screenshots and whats-new"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run mirror-game.yml
