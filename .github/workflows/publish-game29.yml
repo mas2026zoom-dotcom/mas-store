@@ -1,0 +1,45 @@
+name: Game 1.0.29 whats-new and mirror
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the source APK first
+        run: |
+          set -e
+          curl -fsSL https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk -o /tmp/microbus.apk
+          SHA=$(sha256sum /tmp/microbus.apk | cut -d' ' -f1)
+          echo "$SHA"
+          [ "$SHA" = "789341aaddfe4e1bce329848815291800d08c458a1042d20754349e7a4da6911" ] || { echo "sha mismatch, aborting"; exit 1; }
+          [ "$(stat -c %s /tmp/microbus.apk)" = "4647393" ]
+      - name: Screenshots and catalog text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json
+          R = 'https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/'
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          e['whatsNew'] = {
+            'en': 'Real Egyptian voice clips for passengers and the driver (male, female, older), with a mute toggle in the menu.',
+            'ar': 'نسخة 1.0.29: أصوات مصرية حقيقية للركاب والسواق (ذكر وأنثى وكبير في السن)، وتقدر تكتمها من قايمة الأصوات.'
+          }
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/apps.json
+          git commit -m "Game 1.0.29 screenshots and whats-new"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run mirror-game.yml
