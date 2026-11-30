@@ -1,0 +1,49 @@
+name: Game 1.0.28 screenshots and mirror
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the source APK first
+        run: |
+          set -e
+          curl -fsSL https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk -o /tmp/microbus.apk
+          SHA=$(sha256sum /tmp/microbus.apk | cut -d' ' -f1)
+          echo "$SHA"
+          [ "$SHA" = "c9848f1bb9626e619ec1c980b5ed71a0b8cf326e399ccb0f323eb8e1446650dc" ] || { echo "sha mismatch, aborting"; exit 1; }
+          [ "$(stat -c %s /tmp/microbus.apk)" = "3320778" ]
+      - name: Screenshots and catalog text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p store-assets/microbus
+          for i in 1 2 3 4 5 6 7 8; do base64 -d staging/game28/g$i.jpg.b64 > store-assets/microbus/v28-s$i.jpg; done
+          python3 - <<'PY'
+          import json
+          R = 'https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/'
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          e['screenshots'] = [R + 'v28-s%d.jpg' % i for i in range(1, 9)]
+          e['whatsNew'] = {
+            'en': 'Fewer and shorter traffic lights, points deducted only with passengers aboard (otherwise money), sliding side door, passengers walk to the door to board and exit.',
+            'ar': 'نسخة 1.0.28: إشارات مرور أقل ووقت أقصر، خصم النقاط لما يكون معاك ركاب وإلا بيخصم فلوس، باب جانبي بيفتح ويقفل، والركاب بيمشوا للباب ويركبوا وينزلوا.'
+          }
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git rm -rq staging/game28
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-assets/microbus catalog/apps.json
+          git commit -m "Game 1.0.28 screenshots and whats-new"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run mirror-game.yml
