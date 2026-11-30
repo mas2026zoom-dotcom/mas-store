@@ -84,12 +84,13 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s5.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v141-s6.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s6.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v151-s7.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v46/microbus.apk",
       "version": "1.4.1",
@@ -101,8 +102,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Version 1.4.1: the old grid city is gone, the whole game runs on Beheira roads and towns with sidewalks, crossings and shops, the map close button is fixed, and the top stop banners are now smaller and no longer duplicated.",
-        "ar": "نسخة 1.4.1: اتشالت المدينة القديمة، واللعبة كلها على طرق وبلاد البحيرة، شوارع البلد بأرصفة وعلامات ومحلات، زرار إغلاق الخريطة اتصلح، واللافتات اللي فوق بقت صغيرة ومن غير تكرار."
+        "en": "Version 1.5.1: road, sidewalk and ground textures with better lighting, a clearer light local map with zoom levels, a more detailed minimap, and a fix for asphalt disappearing after closing the map.",
+        "ar": "نسخة 1.5.1: خامات للطريق والأرصفة والأرض وإضاءة أحسن، الخريطة المحلية بقت فاتحة وأوضح وبمستويات زوم، الخريطة الصغيرة أوضح وبتفاصيل أكتر، وإصلاح الأسفلت اللي كان بيختفي بعد قفل الخريطة."
       },
       "featured": false
     },
