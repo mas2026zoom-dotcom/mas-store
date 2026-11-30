@@ -84,9 +84,13 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-1.png",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-2.png",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/shot-3.png"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s6.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v25-s7.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v23/microbus.apk",
       "version": "1.0.23",
@@ -98,8 +102,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "ar": "نسخة 1.0.23: تقليل اللاج بشكل كبير، إشارات مرور حقيقية، عداد سرعة دائري لحظي، ومطبات حقيقية.",
-        "en": "Big lag reduction, realistic traffic lights, live dial speedometer and real speed bumps."
+        "en": "All buttons present (gas, brake, horn, lights, camera, key, handbrake), redesigned steering wheel, tap-to-close map, new dash speedometer, better shops and buildings.",
+        "ar": "نسخة 1.0.25: كل الأزرار موجودة (بنزين، فرامل، كلاكس، كشاف، كاميرا، مفتاح، فرامل يد)، عجلة قيادة جديدة بشكل أحدث، خريطة بتقفل بلمسة، عداد جديد، ومحلات وبيوت أحسن."
       },
       "featured": false
     },
