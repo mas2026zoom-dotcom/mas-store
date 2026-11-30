@@ -84,9 +84,11 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s3.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1140-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1140-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1140-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1140-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1140-s5.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v58/microbus.apk",
       "version": "1.13.0",
@@ -98,8 +100,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Final version 1.13.0: AI competitor microbuses run the named lines and queue in turn at terminals, a bigger and more realistic terminal with crowds and clear green loading signs, real town street layouts, new brick and metal textures, and a map you can freely pan and zoom.",
-        "ar": "النسخة النهائية 1.13.0: ميكروباصات منافسة بالذكاء الاصطناعي شغالة على الخطوط وبتواقف بالدور في الموقف، موقف أكبر وأكثر واقعية فيه ناس ولافتات ركوب خضرا واضحة، شوارع البلاد الحقيقية، خامات طوب وصاج جديدة، وخريطة تتحرك وتزوّم بحرية."
+        "en": "Final version 1.14.0: the same map and roads as the old version, with a bigger fullscreen map. A bigger terminal where microbuses queue single file and never overlap. Passengers now arrive realistically, with busy and quiet periods, and board one by one until the bus has 14.",
+        "ar": "النسخة النهائية 1.14.0: نفس الخريطة والطرق بتاعة النسخة القديمة، مع خريطة أكبر بملء الشاشة. موقف أكبر الميكروباصات فيه بتقف طابور واحد ورا بعض ومبتركبش على بعض. الركاب بيوصلوا بشكل واقعي، وقت زحمة ووقت هادي، وبيركبوا واحد واحد لحد ما الميكروباص يكمل 14."
       },
       "featured": false
     },
