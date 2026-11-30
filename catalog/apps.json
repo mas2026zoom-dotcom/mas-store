@@ -84,11 +84,9 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v161-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v161-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v161-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v161-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v161-s5.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v1130-s3.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v51/microbus.apk",
       "version": "1.6.1",
@@ -100,8 +98,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Version 1.6.1: the whole-network map is now light like the local map with readable town names, new buildings with mosques, minarets, balconies and Arabic shop signs, and much smoother performance with quality presets (high, balanced, low).",
-        "ar": "نسخة 1.6.1: خريطة المحافظة كلها بقت فاتحة زي الخريطة المحلية وأسماء البلاد واضحة، مباني جديدة فيها مساجد بمآذن وقباب وبلكونات ولافتات محلات عربية، وأداء أنعم بكتير مع إعدادات جودة (عالي ومتوازن وخفيف)."
+        "en": "Final version 1.13.0: AI competitor microbuses run the named lines and queue in turn at terminals, a bigger and more realistic terminal with crowds and clear green loading signs, real town street layouts, new brick and metal textures, and a map you can freely pan and zoom.",
+        "ar": "النسخة النهائية 1.13.0: ميكروباصات منافسة بالذكاء الاصطناعي شغالة على الخطوط وبتواقف بالدور في الموقف، موقف أكبر وأكثر واقعية فيه ناس ولافتات ركوب خضرا واضحة، شوارع البلاد الحقيقية، خامات طوب وصاج جديدة، وخريطة تتحرك وتزوّم بحرية."
       },
       "featured": false
     },
