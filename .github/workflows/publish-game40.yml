@@ -1,0 +1,57 @@
+name: Game 1.0.29 (code 40) mirror without notify
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the source APK
+        run: |
+          set -e
+          curl -fsSL https://github.com/mas2026zoom-dotcom/microbus-sim-public/releases/download/microbus-apk/microbus.apk -o /tmp/microbus.apk
+          SHA=$(sha256sum /tmp/microbus.apk | cut -d' ' -f1)
+          echo "$SHA"
+          [ "$SHA" = "6fb17f770ca7a72386df8a561c1ad8ae7ecd5c378e5e9f343daf47fdf42828b0" ] || { echo "sha mismatch, aborting"; exit 1; }
+          [ "$(stat -c %s /tmp/microbus.apk)" = "4647393" ]
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs /tmp/microbus.apk > /tmp/cert.txt
+          grep -qi "certificate SHA-256 digest: fd6c20bdf8150b6296b7617f78f72fb7906d9f127cf0ee77e4e123f1787005c8" /tmp/cert.txt || { echo "cert mismatch"; exit 1; }
+          "$BT/aapt2" dump badging /tmp/microbus.apk | head -1 | tee /tmp/badge.txt
+          grep -q "name='com.mas.microbus'" /tmp/badge.txt
+          grep -q "versionCode='40'" /tmp/badge.txt
+          grep -q "versionName='1.0.29'" /tmp/badge.txt
+      - name: Release asset and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view microbus-v40 >/dev/null 2>&1; then
+            gh release upload microbus-v40 /tmp/microbus.apk --clobber
+          else
+            gh release create microbus-v40 /tmp/microbus.apk --title "Microbus Driver 3D 1.0.29" --notes "Verified copy (hash, package and signing certificate checked) of the game APK, versionCode 40."
+          fi
+          python3 - <<'PY'
+          import json
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'microbus'][0]
+          assert e['versionCode'] < 40
+          e['version'] = '1.0.29'
+          e['versionCode'] = 40
+          e['size'] = 4647393
+          e['sha256'] = '6fb17f770ca7a72386df8a561c1ad8ae7ecd5c378e5e9f343daf47fdf42828b0'
+          e['apk'] = 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v40/microbus.apk'
+          e['whatsNew'] = {
+            'en': 'Version 1.0.29: Real Egyptian voice clips for passengers and the driver (male, female, older), with a mute toggle in the menu.',
+            'ar': 'نسخة 1.0.29: أصوات مصرية حقيقية للركاب والسواق (ذكر وأنثى وكبير في السن)، وتقدر تكتمها من قايمة الأصوات.'
+          }
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/apps.json
+          git commit -m "Mirror Microbus Driver 3D 1.0.29 (40)"
+          git pull --rebase origin main
+          git push origin HEAD:main
