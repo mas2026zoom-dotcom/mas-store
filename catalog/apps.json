@@ -103,8 +103,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Fewer and shorter traffic lights, points deducted only with passengers aboard (otherwise money), sliding side door, passengers walk to the door to board and exit.",
-        "ar": "نسخة 1.0.28: إشارات مرور أقل ووقت أقصر، خصم النقاط لما يكون معاك ركاب وإلا بيخصم فلوس، باب جانبي بيفتح ويقفل، والركاب بيمشوا للباب ويركبوا وينزلوا."
+        "en": "Real Egyptian voice clips for passengers and the driver (male, female, older), with a mute toggle in the menu.",
+        "ar": "نسخة 1.0.29: أصوات مصرية حقيقية للركاب والسواق (ذكر وأنثى وكبير في السن)، وتقدر تكتمها من قايمة الأصوات."
       },
       "featured": false
     },
