@@ -1,0 +1,76 @@
+name: Publish Study 2.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the APK from staged parts and verify it
+        run: |
+          set -e
+          cat staging/study7/part-* | tr -d '\n' | base64 -d > /tmp/study.apk
+          SHA=$(sha256sum /tmp/study.apk | cut -d' ' -f1)
+          [ "$SHA" = "14fbd4eed0d6d04a51ffaa4ce8d099240576e434145c66fec88ecf3cb975bf78" ] || { echo "sha256 mismatch: $SHA"; exit 1; }
+          [ "$(stat -c %s /tmp/study.apk)" = "3814094" ]
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs /tmp/study.apk > /tmp/cert.txt
+          cat /tmp/cert.txt
+          grep -qi "certificate SHA-256 digest: 2ddc427296e6ae54262cca09731e298d0bdc84f15db38636bc2c9e1d8056e581" /tmp/cert.txt || { echo "cert mismatch"; exit 1; }
+          "$BT/aapt2" dump badging /tmp/study.apk | head -1 | tee /tmp/badge.txt
+          grep -q "name='com.mas.study'" /tmp/badge.txt
+          grep -q "versionCode='7'" /tmp/badge.txt
+          grep -q "versionName='2.0'" /tmp/badge.txt
+          "$BT/aapt2" dump permissions /tmp/study.apk | tee /tmp/perm.txt
+          if grep -qi INTERNET /tmp/perm.txt; then echo "unexpected INTERNET permission"; exit 1; fi
+      - name: Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view study-v7 >/dev/null 2>&1; then
+            gh release upload study-v7 /tmp/study.apk --clobber
+          else
+            gh release create study-v7 /tmp/study.apk --title "Study 2.0" --notes "Verified copy (sha256, package, signing certificate checked) of the Study APK, versionCode 7."
+          fi
+      - name: Assets, catalog entry, cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p store-assets/study
+          git rm -q --ignore-unmatch store-assets/study/shot-*.jpg store-assets/study/v3-s*.jpg store-assets/study/v5-s*.jpg store-assets/study/v6-s*.jpg
+          for i in 1 2 3 4 5 6; do base64 -d staging/study7/s$i.jpg.b64 > store-assets/study/v7-s$i.jpg; done
+          python3 - <<'PY'
+          import json
+          R = 'https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/'
+          cat = json.load(open('catalog/apps.json'))
+          e = [a for a in cat['apps'] if a['id'] == 'study'][0]
+          e['version'] = '2.0'
+          e['versionCode'] = 7
+          e['size'] = 3814094
+          e['sha256'] = '14fbd4eed0d6d04a51ffaa4ce8d099240576e434145c66fec88ecf3cb975bf78'
+          e['apk'] = 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v7/study.apk'
+          e['screenshots'] = [R + 'v7-s%d.jpg' % i for i in range(1, 7)]
+          e['whatsNew'] = {
+            'en': '2.0: concise key points, formulas and exercises for every lecture, plus a 5-day study plan. Works fully offline.',
+            'ar': 'نسخة 2.0: شرح مختصر وقوانين وتمارين لكل محاضرة، وخطة مذاكرة 5 أيام. شغال بدون إنترنت.'
+          }
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git rm -rq staging/study7
+          git rm -rq --ignore-unmatch staging/study4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A store-assets/study catalog/apps.json
+          git commit -m "Publish Study 2.0 (code 7)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run notify.yml -f real=true
+          for t in study-v1 study-v3 study-v5 study-v6; do gh release delete "$t" --cleanup-tag -y || true; done
