@@ -84,12 +84,12 @@
       "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/microbus-sim-public/main/store-assets/icon.png",
       "color": "#E5493A",
       "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s5.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v110-s6.jpg"
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbus/v120-s6.jpg"
       ],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbus-v42/microbus.apk",
       "version": "1.1.0",
@@ -101,8 +101,8 @@
         "ar": "خد الميكروباص وشوف الشغل. وقف عند الركاب، حمّلهم وصّلهم لمكانهم واقبض الأجرة. السواقة الهادية بتجيب بقشيش، والخبطات بتخصم منه. شوارع مدينة ثلاثية الأبعاد، حركة مرور، نهار وليل بالأنوار، وتحكم باللمس: دريكسيون، بنزين، فرامل، فرامل يد وكلاكس. إشارات مرور حقيقية: قف عند الأحمر وإلا هتدفع غرامة 20 ج."
       },
       "whatsNew": {
-        "en": "Version 1.1.0: 12 real routes on the Beheira lines, from 10 to 86 km. The first route is free, the rest unlock with level and money. Highway stops drop 4 and pick up 4, and there is traffic on the road.",
-        "ar": "نسخة 1.1.0: 12 خط حقيقي في البحيرة من 10 لـ 86 كم، أول خط مجاني والباقي بالمستوى والفلوس، محطات على الطريق السريع تنزل 4 وتركب 4، عربيات على الطريق."
+        "en": "Version 1.2.0: houses and buildings along the routes, stops on every line where passengers get off and board, and other microbuses that pull over and load passengers.",
+        "ar": "نسخة 1.2.0: بيوت ومباني على الطريق وفي البلاد، مواقف في كل خط ناس بتنزل وناس بتركب، ومكروباصات تانية بتقف وتحمل ركاب زي الحقيقي."
       },
       "featured": false
     },
