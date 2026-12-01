@@ -48,5 +48,8 @@ class MainActivity : ComponentActivity() {
 
 object Live {
     @Volatile var visible = false
-    var kick by androidx.compose.runtime.mutableIntStateOf(0)
+    val kickState = androidx.compose.runtime.mutableIntStateOf(0)
+    var kick: Int
+        get() = kickState.intValue
+        set(v) { kickState.intValue = v }
 }
