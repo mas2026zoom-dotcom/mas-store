@@ -1,0 +1,89 @@
+name: Publish Study Full
+on:
+  workflow_dispatch:
+    inputs:
+      remove_study:
+        description: "Also remove the public study entry from the catalog (release assets stay)"
+        default: "false"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the APK from release parts and verify it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/parts
+          if [ "${{ inputs.remove_study }}" != "true" ]; then
+            gh release download study-full-v2 --pattern '*study-full.apk.part-*' --dir /tmp/parts
+            ls /tmp/parts | sort -V
+            for f in $(ls /tmp/parts | sort -V); do cat "/tmp/parts/$f"; done > /tmp/study-full.apk
+            SHA=$(sha256sum /tmp/study-full.apk | cut -d' ' -f1)
+            [ "$SHA" = "6baf1bd3ebcd62a4a22e6aeea0541b6263ae3c56abc3fcd184febc98b202a38f" ] || { echo "sha256 mismatch: $SHA"; exit 1; }
+            [ "$(stat -c %s /tmp/study-full.apk)" = "183426738" ]
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/apksigner" verify --print-certs /tmp/study-full.apk > /tmp/cert.txt
+            cat /tmp/cert.txt
+            grep -qi "certificate SHA-256 digest: 2ddc427296e6ae54262cca09731e298d0bdc84f15db38636bc2c9e1d8056e581" /tmp/cert.txt || { echo "cert mismatch"; exit 1; }
+            "$BT/aapt2" dump badging /tmp/study-full.apk | head -1 | tee /tmp/badge.txt
+            grep -q "name='com.mas.study.full'" /tmp/badge.txt
+            grep -q "versionCode='2'" /tmp/badge.txt
+            grep -q "versionName='2.1'" /tmp/badge.txt
+            "$BT/aapt2" dump permissions /tmp/study-full.apk | tee /tmp/perm.txt
+            if grep -qi INTERNET /tmp/perm.txt; then echo "unexpected INTERNET permission"; exit 1; fi
+            gh release upload study-full-v2 /tmp/study-full.apk --clobber
+            for a in $(gh release view study-full-v2 --json assets --jq '.assets[].name' | grep 'study-full.apk.part-'); do gh release delete-asset study-full-v2 "$a" -y; done
+          fi
+      - name: Catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json
+          cat = json.load(open('catalog/apps.json'))
+          if "${{ inputs.remove_study }}" == "true":
+              cat['apps'] = [a for a in cat['apps'] if a['id'] != 'study']
+          else:
+              R = 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-full-v2/'
+              cat['apps'] = [a for a in cat['apps'] if a['id'] != 'study-full']
+              study = [a for a in cat['apps'] if a['id'] == 'study'][0]
+              cat['apps'].append({
+                'id': 'study-full',
+                'package': 'com.mas.study.full',
+                'name': {'en': 'Study (full edition)', 'ar': 'مذاكرة (نسخة كاملة)'},
+                'subtitle': {'en': 'Offline study companion with explainer videos', 'ar': 'رفيقك في المذاكرة من غير نت، بفيديو شرح لكل محاضرة'},
+                'category': 'app',
+                'icon': study['icon'],
+                'color': study['color'],
+                'screenshots': [R + '9-study-full-shot-1.jpg', R + '10-study-full-shot-2.jpg', R + '11-study-full-shot-3.jpg', R + '12-study-full-shot-4.jpg'],
+                'apk': R + 'study-full.apk',
+                'version': '2.1',
+                'versionCode': 2,
+                'size': 183426738,
+                'sha256': '6baf1bd3ebcd62a4a22e6aeea0541b6263ae3c56abc3fcd184febc98b202a38f',
+                'description': {
+                  'en': 'The full study app: an explainer video for every lecture, then the full explanation, laws with worked examples and exercises with answers, plus a 5-day study plan. Your progress stays on your phone. The app needs no internet and asks for no internet permission. Large download (about 175 MB).',
+                  'ar': 'نسخة المذاكرة الكاملة: فيديو شرح لكل محاضرة، وبعده الشرح الكامل والقوانين بأمثلة محلولة وتمارين بإجاباتها، وخطة مذاكرة 5 أيام. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت. حجمه كبير (حوالي 175 ميجا).'
+                },
+                'whatsNew': {
+                  'en': 'Full edition: an explainer video for every lecture (34 videos) before the content and exercises. Works fully offline.',
+                  'ar': 'النسخة الكاملة: فيديو شرح لكل محاضرة (34 فيديو) قبل المحتوى والتمارين. شغال بدون إنترنت.'
+                },
+                'featured': False
+              })
+          json.dump(cat, open('catalog/apps.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/apps.json
+          git commit -m "Study full catalog update (remove_study=${{ inputs.remove_study }})"
+          git pull --rebase origin main
+          git push origin HEAD:main
