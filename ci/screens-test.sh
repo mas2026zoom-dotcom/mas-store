@@ -48,6 +48,26 @@ sleep 2; shot 15-download-notification-after-leaving-app
 adb shell input swipe 540 1700 540 600 300; sleep 1; shot 15b-notification-shade-scrolled
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml shots/shade.xml >/dev/null 2>&1 || true
 adb shell dumpsys notification --noredact | grep -A6 "pkg=$PKG" | head -40 > shots/notif.txt 2>&1 || true
+# wait for the background download to finish (completed file appears, no .part left)
+ok=""
+for i in $(seq 1 60); do
+  sleep 3
+  if adb shell run-as $PKG ls cache/apks 2>/dev/null | grep -q "^study-full.apk$"; then ok="yes"; break; fi
+done
+echo "background download finished: $ok"
+adb shell run-as $PKG ls -l cache/apks > shots/dl-files.txt 2>&1 || true
+# reopen the store (warm start) -> should offer install, not restart the download
+adb shell input keyevent KEYCODE_HOME
+adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1
+sleep 6
+shot 21-dl-finished-install
+adb shell input keyevent KEYCODE_BACK > /dev/null 2>&1
+sleep 2
+adb shell am start -n $PKG/.MainActivity --es open study-full > /dev/null 2>&1
+sleep 6
+shot 22-dl-install-button
+adb shell run-as $PKG ls -l cache/apks >> shots/dl-files.txt 2>&1 || true
+if adb shell run-as $PKG ls cache/apks 2>/dev/null | grep -q ".part"; then echo "RE-DOWNLOAD DETECTED" | tee shots/dl-bug.txt; else echo "no re-download" | tee shots/dl-ok.txt; fi
 ls -la shots
 adb logcat -d -s AndroidRuntime:E > shots/crash.log 2>&1 || true; [ -s shots/crash.log ] || rm -f shots/crash.log
 exit 0
