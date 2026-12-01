@@ -473,6 +473,7 @@ fun PublishTab() {
                         val appId = pkg.trim().replace(".", "-")
                         val path = Api.uid + "/" + appId + ".apk"
                         if (!Api.uploadApk(path, bytes)) return@withContext "Upload failed, try again"
+                        Api.rpc("dev_set_apk_path", JSONObject().put("p_app", appId).put("p_path", path))
                         val (c1, s1) = Api.rpc("dev_register_app", JSONObject()
                             .put("p_id", appId).put("p_package", pkg.trim()).put("p_category", cat)
                             .put("p_name_en", nameEn).put("p_name_ar", nameAr.ifBlank { nameEn })

@@ -106,6 +106,26 @@ fun parseCatalog(json: String): List<AppItem> {
 
 object CatalogRepo {
     const val REMOTE = "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/catalog/apps.json"
+    const val DEV_URL = "https://ndstcrrizqomokxxrymc.supabase.co"
+    const val DEV_KEY = "sb_publishable_4FnzS0o1aLOOT3ZlORvVOg_zqvVYQ9p"
+
+    /** Published developer apps from the developer backend. Empty on any failure. */
+    fun fetchDevApps(): List<AppItem> = try {
+        val c = URL(DEV_URL + "/rest/v1/rpc/store_catalog").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 8000
+        c.readTimeout = 8000
+        c.setRequestProperty("apikey", DEV_KEY)
+        c.setRequestProperty("Content-Type", "application/json")
+        c.doOutput = true
+        c.outputStream.use { it.write("{}".toByteArray()) }
+        if (c.responseCode !in 200..299) emptyList() else {
+            val text = c.inputStream.bufferedReader().use { it.readText() }
+            parseCatalog("{\"apps\":" + text + "}")
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
 
     fun bundled(ctx: Context): List<AppItem> = try {
         parseCatalog(ctx.assets.open("apps.json").bufferedReader().use { it.readText() })
@@ -126,10 +146,11 @@ object CatalogRepo {
         c.connectTimeout = 8000
         c.readTimeout = 8000
         val text = c.inputStream.bufferedReader().use { it.readText() }
-        val list = parseCatalog(text)
+        val own = parseCatalog(text)
         Meta.store = parseStore(text)
         File(ctx.filesDir, "apps.json").writeText(text)
-        list
+        val ownIds = own.map { it.id }.toSet()
+        own + fetchDevApps().filter { it.id !in ownIds }
     } catch (e: Exception) {
         null
     }
