@@ -33,9 +33,23 @@ class MainActivity : ComponentActivity() {
         Account.handleCallback(intent.data, false)
     }
 
+    override fun onPause() {
+        Live.visible = false
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        Live.visible = true
         tick.intValue = tick.intValue + 1
         Downloads.onResumed(applicationContext)
     }
+}
+
+object Live {
+    @Volatile var visible = false
+    val kickState = androidx.compose.runtime.mutableIntStateOf(0)
+    var kick: Int
+        get() = kickState.intValue
+        set(v) { kickState.intValue = v }
 }

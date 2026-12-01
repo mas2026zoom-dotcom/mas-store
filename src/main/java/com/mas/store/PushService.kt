@@ -35,6 +35,7 @@ object Push {
 class PushService : FirebaseMessagingService() {
     override fun onMessageReceived(msg: RemoteMessage) {
         val d = msg.data
+        Live.kick = Live.kick + 1
         val title = d["title"] ?: msg.notification?.title ?: return
         val body = d["body"] ?: msg.notification?.body ?: ""
         val appId = d["appId"]

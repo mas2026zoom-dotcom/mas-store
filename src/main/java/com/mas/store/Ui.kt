@@ -24,6 +24,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -134,7 +135,7 @@ fun sizeText(bytes: Long, ar: Boolean): String {
     return String.format(Locale.ROOT, "%.1f", mb) + if (ar) " م.ب" else " MB"
 }
 
-@Composable fun bgColor(): Color = if (LocalDark.current) Color(0xFF060A17) else Color(0xFFF2F5FC)
+@Composable fun bgColor(): Color = if (LocalDark.current) Color.Black else Color.White
 @Composable fun textColor(): Color = if (LocalDark.current) Color(0xFFF2F6FF) else Color(0xFF0E1426)
 @Composable fun subColor(): Color = if (LocalDark.current) Color(0xFF9FB0D8).copy(alpha = 0.92f) else Color(0xFF0E1426).copy(alpha = 0.58f)
 @Composable fun hairline(): Color = if (LocalDark.current) Color(0xFF8FB4FF).copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.07f)
@@ -184,23 +185,39 @@ fun Modifier.liveGlass(source: GraphicsLayer, shape: Shape, blur: Float = 40f, t
     val t2 = if (dark) Color(0xFF111A35).copy(alpha = tintAlpha.coerceAtLeast(0.86f)) else Color.White.copy(alpha = tintAlpha.coerceAtLeast(0.88f))
     return this.clip(shape)
         .drawBehind { drawRect(t2) }
-        .border(BorderStroke(0.8.dp, edge), shape)
+        .glassShape(shape, true)
 }
 
+/** Frosted glass surface: translucent tint, bright specular edge on the top-left, soft inner glow, no costly blur. */
 @Composable
-fun Modifier.glass(radius: Int = 20, strong: Boolean = false): Modifier {
+fun Modifier.glass(radius: Int = 20, strong: Boolean = false): Modifier = glassShape(RoundedCornerShape(radius.dp), strong)
+
+@Composable
+fun Modifier.glassShape(shape: Shape, strong: Boolean = false): Modifier {
     val dark = LocalDark.current
-    val shape = RoundedCornerShape(radius.dp)
-    val fill = if (dark) Brush.verticalGradient(
-        listOf(Color(0xFF9DB8FF).copy(alpha = if (strong) 0.16f else 0.11f), Color(0xFF6C7DFF).copy(alpha = 0.035f))
-    ) else Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = if (strong) 0.95f else 0.80f), Color.White.copy(alpha = 0.55f))
+    val fill = if (dark) Brush.linearGradient(
+        listOf(
+            Color(0xFFBFD2FF).copy(alpha = if (strong) 0.20f else 0.14f),
+            Color(0xFF7C8CFF).copy(alpha = if (strong) 0.09f else 0.05f),
+            Color(0xFF5CD6FF).copy(alpha = 0.07f),
+        )
+    ) else Brush.linearGradient(
+        listOf(Color(0xFFF4F6FA).copy(alpha = if (strong) 0.98f else 0.92f), Color(0xFFEAEEF5).copy(alpha = if (strong) 0.95f else 0.80f))
     )
-    val stroke = Brush.verticalGradient(
-        if (dark) listOf(Color(0xFF5CD6FF).copy(alpha = 0.34f), Color(0xFF9B6BFF).copy(alpha = 0.10f))
-        else listOf(Color.White, Color(0xFFDDE1E7).copy(alpha = 0.7f))
+    val stroke = Brush.linearGradient(
+        if (dark) listOf(Color.White.copy(alpha = 0.55f), Color(0xFF5CD6FF).copy(alpha = 0.14f), Color(0xFF9B6BFF).copy(alpha = 0.34f))
+        else listOf(Color(0xFFD5DAE4), Color(0xFFE6E9F0), Color(0xFFD0D6E2))
     )
-    return this.clip(shape).background(fill).border(BorderStroke(0.8.dp, stroke), shape)
+    return this.clip(shape).background(fill).drawWithContent {
+        // specular sheen across the top third
+        drawRect(
+            Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = if (dark) 0.10f else 0.35f), Color.Transparent),
+                startY = 0f, endY = size.height * 0.42f
+            )
+        )
+        drawContent()
+    }.border(BorderStroke(1.dp, stroke), shape)
 }
 
 @Composable
@@ -232,6 +249,32 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var handled by remember { mutableStateOf(false) }
 
+    var liveNote by remember { mutableStateOf<String?>(null) }
+    suspend fun refreshNow() {
+        val remote = withContext(Dispatchers.IO) { CatalogRepo.fetchRemote(ctx) }
+        if (remote != null && remote != apps) {
+            val old = apps.associateBy { it.id }
+            val added = remote.filter { it.id !in old }
+            val bumped = remote.filter { old[it.id] != null && old[it.id]!!.versionCode < it.versionCode }
+            liveNote = when {
+                added.isNotEmpty() -> (if (ar) "جديد: " else "New: ") + added.first().name.get(ar)
+                bumped.isNotEmpty() -> (if (ar) "تحديث: " else "Update: ") + bumped.first().name.get(ar)
+                else -> null
+            }
+            apps = remote
+        }
+    }
+    LaunchedEffect(Unit) {
+        // Live updates: while the store is on screen, re-read the catalog every 10 s and show what changed.
+        delay(10_000)
+        while (true) {
+            if (Live.visible) refreshNow()
+            delay(10_000)
+        }
+    }
+    // A push message arriving while the store is open refreshes immediately.
+    LaunchedEffect(Live.kick) { if (Live.kick > 0) refreshNow() }
+    LaunchedEffect(liveNote) { if (liveNote != null) { delay(4000); liveNote = null } }
     LaunchedEffect(Unit) {
         val remote = withContext(Dispatchers.IO) { CatalogRepo.fetchRemote(ctx) }
         if (remote != null) apps = remote
@@ -309,6 +352,16 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
                 val a = selected
                 if (a != null) DetailScreen(a, onBack = { selected = null }, onShot = { l, i -> viewer = l to i }) else Box(Modifier.fillMaxSize())
             }
+            AnimatedVisibility(
+                visible = liveNote != null,
+                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp),
+                enter = fadeIn(tween(200)) + slideInVertically(tween(300)) { -it },
+                exit = fadeOut(tween(200)) + slideOutVertically(tween(250)) { -it },
+            ) {
+                Box(Modifier.glass(22, true).padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text(liveNote ?: "", color = textColor(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
             val vw = viewer
             if (vw != null) ImageViewer(vw.first, vw.second) { viewer = null }
             if (demo == "onboard" || (!onboarded && !(needUpdate && forced))) Onboarding { prefs.edit().putBoolean("onboarded", true).apply(); onboarded = true; if (demo == "onboard") later = true }
@@ -319,16 +372,28 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
 
 @Composable
 fun Ambient() {
+    // Solid backgrounds both modes: white in light, pure black in dark. No aurora.
     val dark = LocalDark.current
+    if (true) return
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "aurora")
+    val p by t.animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(26000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "aurora-p"
+    )
     Canvas(Modifier.fillMaxSize()) {
-        val a = if (dark) 0.34f else 0.30f
+        val a = if (dark) 0.42f else 0.34f
+        val ang = p * 2f * Math.PI.toFloat()
         fun blob(c: Color, x: Float, y: Float, r: Float) = drawCircle(
             Brush.radialGradient(listOf(c.copy(alpha = a), Color.Transparent), Offset(size.width * x, size.height * y), size.width * r),
             radius = size.width * r, center = Offset(size.width * x, size.height * y)
         )
-        blob(Color(0xFF4F8CFF), 1.0f, 0.0f, 0.95f)
-        blob(Color(0xFF9B6BFF), 0.0f, 0.55f, 0.8f)
-        blob(Color(0xFF22D3EE), 0.85f, 1.0f, 0.75f)
+        val s1 = kotlin.math.sin(ang); val c1 = kotlin.math.cos(ang)
+        val s2 = kotlin.math.sin(ang + 2.1f); val c2 = kotlin.math.cos(ang + 4.2f)
+        blob(Color(0xFF4F8CFF), 0.95f + 0.10f * c1, 0.05f + 0.06f * s1, 0.95f)
+        blob(Color(0xFF9B6BFF), 0.05f + 0.12f * s2, 0.52f + 0.08f * c2, 0.80f)
+        blob(Color(0xFF22D3EE), 0.82f + 0.10f * s1, 0.98f - 0.07f * c1, 0.78f)
+        blob(Color(0xFFFF5CA8), 0.50f + 0.18f * c2, 0.30f + 0.10f * s2, 0.42f)
     }
 }
 
@@ -396,7 +461,14 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
     }
     Box(
         modifier.height(h.dp).width(w.dp).clip(shape).background(base)
-            .then(if (useGrad) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))) else Modifier)
+            .then(if (useGrad) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))) else Modifier.glassShape(shape))
+            .then(if (useGrad) Modifier
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.Transparent), endY = size.height * 0.55f))
+                }
+                .border(BorderStroke(0.8.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f)))), shape)
+                else Modifier)
             .pressScale {
             when {
                 upToDate -> Downloads.open(ctx, app.pkg)
@@ -470,9 +542,11 @@ fun Dock(tab: Int, src: GraphicsLayer, onTab: (Int) -> Unit) {
         items.forEachIndexed { i, (icon, label) ->
             val on = tab == i
             val c by animateColorAsState(if (on) accent() else subColor(), tween(200), label = "dockc")
-            val pill by animateColorAsState(if (on) accent().copy(alpha = 0.14f) else Color.Transparent, tween(200), label = "dockp")
+            val pill by animateColorAsState(if (on) accent().copy(alpha = 0.20f) else Color.Transparent, tween(200), label = "dockp")
             Column(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(25.dp)).background(pill).pressScale { onTab(i) },
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(25.dp)).background(pill)
+                    .then(if (on) Modifier.border(BorderStroke(0.8.dp, Brush.verticalGradient(listOf(accent().copy(alpha = 0.7f), accent().copy(alpha = 0.12f)))), RoundedCornerShape(25.dp)) else Modifier)
+                    .pressScale { onTab(i) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
             ) {
                 Icon(icon, contentDescription = label, tint = c, modifier = Modifier.size(22.dp))
@@ -557,42 +631,46 @@ fun TodayScreen(apps: List<AppItem>, onOpen: (AppItem) -> Unit, onSettings: () -
 @Composable
 fun Hero(app: AppItem, onClick: () -> Unit) {
     val ar = LocalAr.current
+    val dk = LocalDark.current
+    val tMain = if (dk) Color.White else Color(0xFF0E1426)
+    val tSub = if (dk) Color.White.copy(alpha = 0.78f) else Color(0xFF0E1426).copy(alpha = 0.62f)
         val shape = RoundedCornerShape(26.dp)
     Box(
         Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(330.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF223566), Color(0xFF0E1630), Color(0xFF070B1A))))
-            .border(BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0xFF5CD6FF).copy(alpha = 0.55f), Color(0xFF9B6BFF).copy(alpha = 0.18f)))), shape)
+            .background(if (dk) Brush.verticalGradient(listOf(Color(0xFF1B2B58).copy(alpha = 0.72f), Color(0xFF0B1230).copy(alpha = 0.80f)))
+                else Brush.verticalGradient(listOf(Color.White, Color.White)))
+            .then(if (dk) Modifier.glassShape(shape, true) else Modifier.border(BorderStroke(1.6.dp, Brush.linearGradient(listOf(Color(app.color).copy(alpha = 0.85f), Color(app.color).copy(alpha = 0.25f)))), shape))
             .pressScale(onClick)
     ) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.radialGradient(
-                    listOf(Color(app.color).copy(alpha = 0.60f), Color(app.color).copy(alpha = 0.18f), Color.Transparent),
+                    listOf(Color(app.color).copy(alpha = if (dk) 0.55f else 0f), Color(app.color).copy(alpha = if (dk) 0.16f else 0f), Color.Transparent),
                     center = Offset(540f, 420f), radius = 900f
                 )
             )
         )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.55f)))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (dk) 0.38f else 0f)))))
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-            Text(tr("FEATURED", "مميز"), color = Color.White.copy(alpha = 0.78f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(tr("FEATURED", "مميز"), color = tSub, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(Modifier.height(4.dp))
-            Text(app.name.get(ar), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, letterSpacing = (-0.4).sp)
-            Text(app.subtitle.get(ar), color = Color.White.copy(alpha = 0.78f), fontSize = 14.sp, maxLines = 2)
+            Text(app.name.get(ar), color = tMain, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, letterSpacing = (-0.4).sp)
+            Text(app.subtitle.get(ar), color = tSub, fontSize = 14.sp, maxLines = 2)
         }
         Box(Modifier.align(Alignment.Center).padding(top = 38.dp)) { AppIcon(app, 112) }
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(Color.Black.copy(alpha = 0.30f))
-                .border(BorderStroke(0.6.dp, Color.White.copy(alpha = 0.22f)), RoundedCornerShape(18.dp))
+            Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth()
+                .background(if (dk) Color.Black.copy(alpha = 0.18f) else Color.White, RoundedCornerShape(18.dp))
+                .glassShape(RoundedCornerShape(18.dp), true)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppIcon(app, 40)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(app.name.get(ar), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(sizeText(app.size, ar) + "  •  v" + app.version, color = Color.White.copy(alpha = 0.7f), fontSize = 11.5.sp, maxLines = 1)
+                Text(app.name.get(ar), color = tMain, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sizeText(app.size, ar) + "  •  v" + app.version, color = tSub, fontSize = 11.5.sp, maxLines = 1)
             }
-            androidx.compose.runtime.CompositionLocalProvider(LocalDark provides true) { GetButton(app) }
+            GetButton(app)
         }
     }
 }
@@ -961,6 +1039,7 @@ fun SettingsScreen(apps: List<AppItem>, store: StoreInfo?, needUpdate: Boolean, 
     LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
         item { Header(tr("Settings", "الإعدادات"), "MAS STORE") }
         item { Box(Modifier.padding(horizontal = 18.dp).padding(bottom = 14.dp)) { AccountCard() } }
+        item { DeveloperCard() }
         item {
             Column(Modifier.padding(horizontal = 18.dp).fillMaxWidth().glass(26).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

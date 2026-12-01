@@ -23,6 +23,7 @@ sealed interface Dl {
 
 object Downloads {
     val states = mutableStateMapOf<String, Dl>()
+    val names = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun installedVersion(ctx: Context, pkg: String): Long? = try {
@@ -129,6 +130,8 @@ object Downloads {
         if (states[app.id] is Dl.Prog) return
         val appCtx = ctx.applicationContext
         states[app.id] = Dl.Prog(0, app.size)
+        names[app.id] = app.name.en.ifBlank { app.id }
+        try { DownloadService.begin(appCtx) } catch (e: Exception) {}
         cancelled.remove(app.id)
         jobs[app.id] = scope.launch {
             try {
