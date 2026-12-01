@@ -163,11 +163,11 @@
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbuslife/v1-s4.jpg",
         "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/microbuslife/v1-s5.jpg"
       ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbuslife-v1/microbuslife.apk",
-      "version": "0.1.0",
-      "versionCode": 1,
-      "size": 24736151,
-      "sha256": "bcc16e7717703ad7b69b9d58954e1759d5f1a66068ca240bcc0bfcf6b34abee3",
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/microbuslife-v2/microbuslife.apk",
+      "version": "0.2.0",
+      "versionCode": 2,
+      "size": 24752853,
+      "sha256": "45765ae804eb06c05821cd128be36254d43dbaf929138132f709e1919012e58c",
       "description": {
         "en": "Drive your microbus through Damanhur and 15 Beheira towns. Pick up passengers at stations and on the road, earn fares, obey traffic lights or pay fines, and upgrade your engine, top speed and fuel economy at the workshop. Step out and walk around: buy food from shops, keep your energy up, and buy a house to sleep and save in. Daily and progress missions, day-night cycle, rain that really makes the road slippery, performance settings (Low/Medium/High, 30/60 FPS) for weaker phones, and autosave. Fully in Arabic, no ads, no internet needed.",
         "ar": "سوق مكروباصك في دمنهور و15 مركز من مراكز البحيرة. انقل الركاب من المواقف ومن على الطريق، اكسب الأجرة، واحترم الإشارات وإلا الغرامة هتتخصم منك. طوّر المحرك والسرعة القصوى وتوفير البنزين في الورشة. انزل من المكروباص وامشي: اشتري أكل وشرب من المحلات عشان طاقتك، واشتري بيت تنام فيه وتحفظ لعبتك. مهام يومية وسلسلة مهام بمكافآت، ليل ونهار، ومطر بيخلي الطريق مزلق فعلاً. إعدادات أداء (منخفضة/متوسطة/عالية و30 أو 60 إطار) عشان تشتغل على الموبايلات الضعيفة، وحفظ تلقائي. اللعبة كلها بالعربي، من غير إعلانات ومن غير إنترنت."
