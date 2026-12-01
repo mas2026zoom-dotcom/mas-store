@@ -159,7 +159,7 @@ begin
   select * into d from developers where user_id = auth.uid();
   if not found then return json_build_object('registered', false, 'plan_status', 'none'); end if;
   select status into pay from payments where developer_id = d.user_id order by id desc limit 1;
-  return json_build_object('registered', true, 'plan_id', d.plan_id, 'plan_status', d.plan_status,
+  return json_build_object('registered', true, 'plan_id', d.plan_id, 'plan_status', d.plan_status, 'user_id', d.user_id,
     'expires', d.plan_expires_at, 'payment', pay);
 end $$;
 
@@ -200,3 +200,49 @@ begin
   if not is_admin() then raise exception 'admin only'; end if;
   insert into store_settings(key, value) values (p_key, p_value) on conflict (key) do update set value = excluded.value;
 end $$;
+
+-- Private bucket for uploads up to 50 MB (free tier). Each developer may only write inside their own folder.
+insert into storage.buckets (id, name, public, file_size_limit) values ('dev-uploads', 'dev-uploads', false, 52428800) on conflict do nothing;
+create policy dev_uploads_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'dev-uploads' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy dev_uploads_update on storage.objects for update to authenticated
+  using (bucket_id = 'dev-uploads' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Register an upload. Always lands as 'pending': the relay validates the APK, then relay_finish sets the final status
+-- (published directly for Pro/Pro Max, or left pending for the admin on the Normal plan).
+create or replace function dev_register_app(p_id text, p_package text, p_category text, p_name_en text, p_name_ar text,
+  p_subtitle_en text, p_subtitle_ar text, p_description_en text, p_description_ar text,
+  p_version text, p_version_code bigint, p_size bigint, p_sha256 text) returns void
+language plpgsql security definer as $$
+declare chk text;
+begin
+  chk := dev_can_publish(p_category, p_size);
+  if chk <> 'ok' and not exists (select 1 from dev_apps where id = p_id and developer_id = auth.uid()) then raise exception '%', chk; end if;
+  if p_size > 90 * 1048576::bigint then raise exception 'file too large (90 MB max)'; end if;
+  insert into dev_apps(id, developer_id, package, category, name_en, name_ar, subtitle_en, subtitle_ar, description_en, description_ar,
+      version, version_code, size_bytes, sha256, status)
+  values (p_id, auth.uid(), p_package, p_category, p_name_en, p_name_ar, p_subtitle_en, p_subtitle_ar, p_description_en, p_description_ar,
+      p_version, p_version_code, p_size, p_sha256, 'pending')
+  on conflict (id) do update set version = excluded.version, version_code = excluded.version_code, size_bytes = excluded.size_bytes,
+      sha256 = excluded.sha256, name_en = excluded.name_en, name_ar = excluded.name_ar, status = 'pending', updated_at = now()
+  where dev_apps.developer_id = auth.uid() and dev_apps.version_code < excluded.version_code;
+end $$;
+
+-- Developer dashboard list. downloads/rating/comments come from the store's existing stats tables once their names are confirmed.
+create or replace function dev_my_apps() returns json language sql security definer stable as $$
+  select coalesce(json_agg(json_build_object('id', id, 'name_en', name_en, 'category', category, 'version', version,
+    'status', status, 'downloads', 0, 'rating', 0, 'comments', 0) order by created_at desc), '[]'::json)
+  from dev_apps where developer_id = auth.uid()
+$$;
+
+-- Called by the relay workflow only (service role): set the result of the automated checks.
+create or replace function relay_finish(p_app text, p_ok boolean, p_apk_url text) returns void
+language plpgsql security definer as $$
+declare needs boolean;
+begin
+  select pl.needs_approval into needs from dev_apps a join developers d on d.user_id = a.developer_id join plans pl on pl.id = d.plan_id where a.id = p_app;
+  update dev_apps set apk_url = p_apk_url,
+    status = case when not p_ok then 'rejected' when coalesce(needs, true) then 'pending' else 'published' end, updated_at = now()
+  where id = p_app;
+end $$;
+revoke all on function relay_finish(text, boolean, text) from public, anon, authenticated;

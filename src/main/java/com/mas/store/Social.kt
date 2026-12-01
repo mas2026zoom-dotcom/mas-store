@@ -143,6 +143,9 @@ object Account {
         return false
     }
 
+    /** Current access token (refreshed when needed), or null when signed out. Call off the main thread. */
+    fun token(): String? = if (refresh.isNotEmpty() && ensure()) access else null
+
     fun rpc(fn: String, args: JSONObject = JSONObject()): Pair<Int, String> {
         val tok = if (refresh.isNotEmpty() && ensure()) access else null
         return http("POST", "/rest/v1/rpc/" + fn, args, tok)

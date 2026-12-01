@@ -45,7 +45,7 @@ val PLANS = listOf(
     Plan("promax", "Pro Max", "برو ماكس", 1200, 15, 10, 90, 90, false),
 )
 
-data class DevStatus(val registered: Boolean, val planId: String?, val planStatus: String, val payment: String?)
+data class DevStatus(val registered: Boolean, val planId: String?, val planStatus: String, val payment: String?, val userId: String? = null)
 
 object DevApi {
     suspend fun status(): DevStatus? = withContext(Dispatchers.IO) {
@@ -53,7 +53,7 @@ object DevApi {
         if (code !in 200..299) return@withContext null
         try {
             val o = JSONObject(s)
-            DevStatus(o.optBoolean("registered"), o.optString("plan_id").ifEmpty { null }, o.optString("plan_status", "none"), o.optString("payment").ifEmpty { null })
+            DevStatus(o.optBoolean("registered"), o.optString("plan_id").ifEmpty { null }, o.optString("plan_status", "none"), o.optString("payment").ifEmpty { null }, o.optString("user_id").ifEmpty { null })
         } catch (e: Exception) { null }
     }
 
@@ -132,6 +132,7 @@ fun DeveloperCard(forceShow: Boolean = false) {
             },
             color = textColor(), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold
         )
+        if (s.planStatus == "active") { DevDashboard(s); return@Column }
         if (s.planStatus == "none" || s.planStatus == "pending") {
             PLANS.forEach { p ->
                 val on = plan == p.id
