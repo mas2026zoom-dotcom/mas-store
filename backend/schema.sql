@@ -88,7 +88,7 @@ begin
   if d.pin_hash = crypt(p_pin, d.pin_hash) then
     update developers set pin_fails = 0, pin_locked_until = null where user_id = d.user_id; return true;
   end if;
-  update developers set pin_fails = pin_fails + 1,
+  update developers set
     pin_locked_until = case when pin_fails + 1 >= 5 then now() + interval '15 minutes' else null end,
     pin_fails = case when pin_fails + 1 >= 5 then 0 else pin_fails + 1 end
   where user_id = d.user_id;
