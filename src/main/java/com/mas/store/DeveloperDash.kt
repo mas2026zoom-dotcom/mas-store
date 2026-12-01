@@ -124,6 +124,8 @@ fun DevDashboard(status: DevStatus) {
     var publishing by remember { mutableStateOf(false) }
     val plan = PLANS.firstOrNull { it.id == status.planId }
 
+    val tNa = tr("Not available right now (maybe locked, try later).", "مش متاح دلوقتي (ممكن اتقفل مؤقتًا).")
+    val tWrong = tr("Wrong PIN.", "الرمز غلط.")
     if (!unlocked) {
         Text(tr("Enter your developer PIN", "اكتب رمز المطوّر"), color = textColor(), fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
         Field(pin, { pin = it.filter { c -> c.isDigit() }.take(6) }, "••••••", secret = true)
@@ -131,7 +133,7 @@ fun DevDashboard(status: DevStatus) {
         PrimaryBtn(tr("Open dashboard", "فتح لوحة المطوّر"), pin.length == 6) {
             scope.launch {
                 val r = DevApi2.checkPin(pin)
-                if (r == true) { unlocked = true; pinErr = null } else pinErr = if (r == null) tr("Not available right now (maybe locked, try later).", "مش متاح دلوقتي (ممكن اتقفل مؤقتًا).") else tr("Wrong PIN.", "الرمز غلط.")
+                if (r == true) { unlocked = true; pinErr = null } else pinErr = if (r == null) tNa else tWrong
                 pin = ""
             }
         }
