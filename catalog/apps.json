@@ -191,10 +191,10 @@
       "color": "#22C7EA",
       "screenshots": [],
       "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apps/mas-developer.apk",
-      "version": "0.1.0",
-      "versionCode": 1,
-      "size": 8796606,
-      "sha256": "b42d7383f1e374ee09567cecf9a6cf4978e7a949ab8e3ba6143704f5e1f3f2e6",
+      "version": "0.2.0",
+      "versionCode": 2,
+      "size": 8862138,
+      "sha256": "b88dc23cd882b77b7f6487604ae3c968482c5a62539656529a31c5e9d77c574d",
       "description": {
         "en": "Create your developer account, choose a plan, and publish your apps and games on MAS STORE. Track downloads, ratings and comments from your dashboard.",
         "ar": "أنشئ حساب مطور، اختر باقتك، وانشر تطبيقاتك وألعابك على MAS STORE. تابع التحميلات والتقييمات والتعليقات من لوحة التحكم."
