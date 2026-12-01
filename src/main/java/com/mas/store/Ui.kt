@@ -232,6 +232,32 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var handled by remember { mutableStateOf(false) }
 
+    var liveNote by remember { mutableStateOf<String?>(null) }
+    suspend fun refreshNow() {
+        val remote = withContext(Dispatchers.IO) { CatalogRepo.fetchRemote(ctx) }
+        if (remote != null && remote != apps) {
+            val old = apps.associateBy { it.id }
+            val added = remote.filter { it.id !in old }
+            val bumped = remote.filter { old[it.id] != null && old[it.id]!!.versionCode < it.versionCode }
+            liveNote = when {
+                added.isNotEmpty() -> (if (ar) "جديد: " else "New: ") + added.first().name.get(ar)
+                bumped.isNotEmpty() -> (if (ar) "تحديث: " else "Update: ") + bumped.first().name.get(ar)
+                else -> null
+            }
+            apps = remote
+        }
+    }
+    LaunchedEffect(Unit) {
+        // Live updates: while the store is on screen, re-read the catalog every 10 s and show what changed.
+        delay(10_000)
+        while (true) {
+            if (Live.visible) refreshNow()
+            delay(10_000)
+        }
+    }
+    // A push message arriving while the store is open refreshes immediately.
+    LaunchedEffect(Live.kick) { if (Live.kick > 0) refreshNow() }
+    LaunchedEffect(liveNote) { if (liveNote != null) { delay(4000); liveNote = null } }
     LaunchedEffect(Unit) {
         val remote = withContext(Dispatchers.IO) { CatalogRepo.fetchRemote(ctx) }
         if (remote != null) apps = remote
@@ -308,6 +334,16 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
             ) {
                 val a = selected
                 if (a != null) DetailScreen(a, onBack = { selected = null }, onShot = { l, i -> viewer = l to i }) else Box(Modifier.fillMaxSize())
+            }
+            AnimatedVisibility(
+                visible = liveNote != null,
+                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp),
+                enter = fadeIn(tween(200)) + slideInVertically(tween(300)) { -it },
+                exit = fadeOut(tween(200)) + slideOutVertically(tween(250)) { -it },
+            ) {
+                Box(Modifier.glass(22, true).padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text(liveNote ?: "", color = textColor(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
             val vw = viewer
             if (vw != null) ImageViewer(vw.first, vw.second) { viewer = null }
