@@ -1,0 +1,39 @@
+name: Developer publish relay (TEST ONLY, not live)
+# Validates a developer APK and hosts it as a GitHub Release asset (up to 2 GB per asset, free).
+# Lives on branch upgrade-v2 only. Do not merge to main before the owner confirms go-live.
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:   { description: 'Signed URL of the uploaded APK',   required: true }
+      app_id:       { description: 'Catalog id (dev-<slug>)',          required: true }
+      package:      { description: 'Registered package name',          required: true }
+      category:     { description: 'app or game',                      required: true }
+      max_mb:       { description: 'Plan size cap in MB (max 90)',     required: true }
+      prev_version_code: { description: 'Published versionCode or 0', required: false, default: '0' }
+permissions:
+  contents: write
+jobs:
+  validate-and-host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download upload
+        run: curl -fsSL --max-filesize 100000000 -o upload.apk "${{ inputs.source_url }}"
+      - name: Validate
+        id: v
+        run: |
+          python3 ci/validate_apk.py upload.apk "${{ inputs.category }}" "${{ inputs.max_mb }}" "${{ inputs.package }}" "${{ inputs.prev_version_code }}" | tee result.json
+      - name: Host as release asset
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VC=$(jq -r .versionCode result.json)
+          TAG="dev-${{ inputs.app_id }}-v$VC"
+          cp upload.apk "${{ inputs.app_id }}.apk"
+          gh release create "$TAG" "${{ inputs.app_id }}.apk" --title "$TAG" --notes "Developer upload (test)" --target "$GITHUB_SHA"
+          echo "https://github.com/${{ github.repository }}/releases/download/$TAG/${{ inputs.app_id }}.apk" > url.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: validation-result, path: "result.json\nurl.txt" }
+      # TODO (needs Supabase test project): call the registration RPC with result.json and url.txt using a service secret.
