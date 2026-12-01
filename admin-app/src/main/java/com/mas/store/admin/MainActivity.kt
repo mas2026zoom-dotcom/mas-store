@@ -71,15 +71,18 @@ fun Input(value: String, onChange: (String) -> Unit, hint: String, secret: Boole
 @Composable
 fun AdminApp() {
     var signed by remember { mutableStateOf(false) }
+    var otpEmail by remember { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize().background(Bg).background(Brush.radialGradient(listOf(Color(0xFF4F8CFF).copy(alpha = 0.30f), Color.Transparent), radius = 1200f))
         .windowInsetsPadding(WindowInsets.systemBars)) {
-        if (!signed) Login { signed = true } else Home()
+        if (otpEmail != null) Otp(otpEmail!!, { otpEmail = null; signed = true }, { otpEmail = null })
+        else if (!signed) Login({ signed = true }, { otpEmail = it }) else Home()
     }
 }
 
 @Composable
-fun Login(onOk: () -> Unit) {
+fun Login(onOk: () -> Unit, onNeedOtp: (String) -> Unit) {
     val scope = rememberCoroutineScope()
+    var signup by remember { mutableStateOf(false) }
     var em by remember { mutableStateOf("") }
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
@@ -98,6 +101,47 @@ fun Login(onOk: () -> Unit) {
                 if (!busy) { busy = true; err = null
                     scope.launch { val r = withContext(Dispatchers.IO) { Api.login(em, pw) }; busy = false; if (r == null) onOk() else err = r } }
             }
+            Spacer(Modifier.height(8.dp))
+            Btn(if (busy) "..." else "First time: claim admin", color = Sub) {
+                if (!busy) { busy = true; err = null
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) { Api.signUp(em, pw) }
+                        busy = false
+                        if (r != null) err = r else onNeedOtp(em.trim())
+                    } }
+            }
+        }
+    }
+}
+
+@Composable
+fun Otp(em: String, onOk: () -> Unit, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("Confirm your email", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Enter the 6-digit code sent to " + em, color = Sub, fontSize = 13.sp)
+        Spacer(Modifier.height(20.dp))
+        Card {
+            Input(code, { code = it.filter(Char::isDigit).take(6) }, "6-digit code")
+            err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Color(0xFFFF6B6B), fontSize = 13.sp) }
+            Spacer(Modifier.height(12.dp))
+            Btn(if (busy) "..." else "Confirm") {
+                if (!busy && code.length == 6) { busy = true; err = null
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) { Api.verifySignup(em, code) }
+                        if (r != null) { busy = false; err = r; return@launch }
+                        val (_, s) = withContext(Dispatchers.IO) { Api.rpc("admin_whoami") }
+                        busy = false
+                        if (s.trim() == "true") onOk() else err = "This email is not the store admin"
+                    } }
+            }
+            Spacer(Modifier.height(8.dp))
+            Btn("Resend code", color = Sub) { scope.launch { withContext(Dispatchers.IO) { Api.resendCode(em) } } }
+            Spacer(Modifier.height(4.dp))
+            Btn("Back", color = Sub) { onBack() }
         }
     }
 }
