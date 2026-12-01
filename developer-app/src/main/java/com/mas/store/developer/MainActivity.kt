@@ -48,13 +48,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Scr { Auth, Otp, Register, Plans, Pending, Pin, Home }
+private enum class Scr { Auth, Wait, Otp, Register, Plans, Pending, Pin, Home }
 
 @Composable
 fun App() {
     var scr by remember { mutableStateOf(Scr.Auth) }
     var status by remember { mutableStateOf<JSONObject?>(null) }
     var unlocked by remember { mutableStateOf(false) }
+    var startSignup by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
 
     fun route() {
@@ -76,7 +77,10 @@ fun App() {
 
     Box(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
         when (scr) {
-            Scr.Auth -> AuthScreen(onNeedOtp = { scr = Scr.Otp }, onDone = { route() })
+            Scr.Auth -> AuthScreen(startSignup = startSignup, onWaiting = { scr = Scr.Wait }, onDone = { route() })
+            Scr.Wait -> WaitScreen(
+                onSignIn = { startSignup = false; scr = Scr.Auth },
+                onCode = { scr = Scr.Otp })
             Scr.Otp -> OtpScreen(onDone = { route() }, onBack = { scr = Scr.Auth })
             Scr.Register -> RegisterScreen(onDone = { route() })
             Scr.Plans -> PlansScreen(onDone = { route() })
@@ -124,8 +128,8 @@ private fun Err(msg: String?) {
 }
 
 @Composable
-fun AuthScreen(onNeedOtp: () -> Unit, onDone: () -> Unit) {
-    var signup by remember { mutableStateOf(true) }
+fun AuthScreen(startSignup: Boolean = true, onWaiting: () -> Unit, onDone: () -> Unit) {
+    var signup by remember { mutableStateOf(startSignup) }
     var em by remember { mutableStateOf("") }
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
@@ -157,11 +161,34 @@ fun AuthScreen(onNeedOtp: () -> Unit, onDone: () -> Unit) {
                     val e = withContext(Dispatchers.IO) { if (signup) Api.signUp(em, pw) else Api.login(em, pw) }
                     busy = false
                     if (e != null) err = e
-                    else if (signup && Api.access.isBlank()) onNeedOtp() else onDone()
+                    else if (signup && Api.access.isBlank()) onWaiting() else onDone()
                 }
             }
         }
         Text("Test environment - no real payments yet", color = Sub.copy(alpha = 0.6f), fontSize = 11.sp)
+    }
+}
+
+@Composable
+fun WaitScreen(onSignIn: () -> Unit, onCode: () -> Unit) {
+    var info by remember { mutableStateOf<String?>(null) }
+    var err by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Header("Confirm your email", "We sent a confirmation link to " + Api.email)
+        Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Open the email and tap the confirmation link. Then come back here and sign in.", color = Txt, fontSize = 14.sp)
+            Err(err)
+            if (info != null) Text(info!!, color = Accent, fontSize = 13.sp)
+            Primary("I confirmed - sign in") { onSignIn() }
+            Text("Resend email", color = Accent, fontSize = 13.sp, modifier = Modifier.clickable {
+                scope.launch {
+                    val e = withContext(Dispatchers.IO) { Api.resendCode(Api.email) }
+                    if (e != null) err = e else info = "Email sent again"
+                }
+            })
+            Text("Enter a code instead", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onCode() })
+        }
     }
 }
 

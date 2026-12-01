@@ -71,11 +71,34 @@ fun Input(value: String, onChange: (String) -> Unit, hint: String, secret: Boole
 @Composable
 fun AdminApp() {
     var signed by remember { mutableStateOf(false) }
-    var otpEmail by remember { mutableStateOf<String?>(null) }
+    var waitEmail by remember { mutableStateOf<String?>(null) }
+    var codeMode by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Bg).background(Brush.radialGradient(listOf(Color(0xFF4F8CFF).copy(alpha = 0.30f), Color.Transparent), radius = 1200f))
         .windowInsetsPadding(WindowInsets.systemBars)) {
-        if (otpEmail != null) Otp(otpEmail!!, { otpEmail = null; signed = true }, { otpEmail = null })
-        else if (!signed) Login({ signed = true }, { otpEmail = it }) else Home()
+        if (waitEmail != null && codeMode) Otp(waitEmail!!, { waitEmail = null; codeMode = false; signed = true }, { codeMode = false })
+        else if (waitEmail != null) WaitConfirm(waitEmail!!, { waitEmail = null }, { codeMode = true })
+        else if (!signed) Login({ signed = true }, { waitEmail = it }) else Home()
+    }
+}
+
+@Composable
+fun WaitConfirm(em: String, onSignIn: () -> Unit, onCode: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var info by remember { mutableStateOf<String?>(null) }
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("Confirm your email", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text("We sent a confirmation link to " + em, color = Sub, fontSize = 13.sp)
+        Spacer(Modifier.height(20.dp))
+        Card {
+            Text("Open the email and tap the confirmation link. Then come back and sign in. Admin rights apply only if this is the store admin email.", color = Color.White, fontSize = 14.sp)
+            info?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Accent, fontSize = 13.sp) }
+            Spacer(Modifier.height(12.dp))
+            Btn("I confirmed - sign in") { onSignIn() }
+            Spacer(Modifier.height(8.dp))
+            Btn("Resend email", color = Sub) { scope.launch { val e = withContext(Dispatchers.IO) { Api.resendCode(em) }; info = if (e == null) "Email sent again" else e } }
+            Spacer(Modifier.height(4.dp))
+            Btn("Enter a code instead", color = Sub) { onCode() }
+        }
     }
 }
 
