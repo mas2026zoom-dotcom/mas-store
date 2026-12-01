@@ -106,43 +106,6 @@
       "featured": false
     },
     {
-      "id": "study",
-      "package": "com.mas.study",
-      "name": {
-        "en": "Study",
-        "ar": "مذاكرة"
-      },
-      "subtitle": {
-        "en": "Offline study companion",
-        "ar": "رفيقك في المذاكرة من غير نت"
-      },
-      "category": "app",
-      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/icon.png",
-      "color": "#E9B96A",
-      "screenshots": [
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s1.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s2.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s3.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s4.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s5.jpg",
-        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/study/v7-s6.jpg"
-      ],
-      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/study-v7/study.apk",
-      "version": "2.0",
-      "versionCode": 7,
-      "size": 3814094,
-      "sha256": "14fbd4eed0d6d04a51ffaa4ce8d099240576e434145c66fec88ecf3cb975bf78",
-      "description": {
-        "en": "Study keeps your course material in one place: laws and summaries, solved questions with instant correction, and a 5-day study plan with tasks you tick off. Your progress stays on your phone. The app needs no internet and asks for no internet permission.",
-        "ar": "مذاكرة بتجمع مواد الترم في مكان واحد: قوانين وملخصات، أسئلة محلولة بتصحيح فوري، وخطة مذاكرة 5 أيام بمهام بتعلّم عليها. تقدمك محفوظ على موبايلك. التطبيق شغال من غير نت ومش بيطلب صلاحية الإنترنت."
-      },
-      "whatsNew": {
-        "en": "2.0: concise key points, formulas and exercises for every lecture, plus a 5-day study plan. Works fully offline.",
-        "ar": "نسخة 2.0: شرح مختصر وقوانين وتمارين لكل محاضرة، وخطة مذاكرة 5 أيام. شغال بدون إنترنت."
-      },
-      "featured": false
-    },
-    {
       "id": "microbuslife",
       "package": "com.mas.microbuslife",
       "name": {
