@@ -55,6 +55,7 @@ object Demo {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Api.init(this)
         Demo.on = intent.getBooleanExtra("demo", false)
         Demo.tab = intent.getStringExtra("tab")?.toIntOrNull() ?: -1
         setContent {
@@ -88,12 +89,18 @@ private fun ErrBox(msg: String?) {
 
 @Composable
 fun AdminApp() {
-    var signed by remember { mutableStateOf(Demo.on) }
+    var signed by remember { mutableStateOf(Demo.on || Api.access.isNotBlank()) }
+    LaunchedEffect(Unit) {
+        if (!Demo.on && Api.access.isNotBlank()) {
+            withContext(kotlinx.coroutines.Dispatchers.IO) { Api.ensureFresh() }
+            if (Api.access.isBlank()) signed = false
+        }
+    }
     var waitEmail by remember { mutableStateOf<String?>(null) }
     var codeMode by remember { mutableStateOf(false) }
     if (waitEmail != null && codeMode) Otp(waitEmail!!, { waitEmail = null; codeMode = false; signed = true }, { codeMode = false })
     else if (waitEmail != null) WaitConfirm(waitEmail!!, { waitEmail = null }, { codeMode = true })
-    else if (!signed) Login({ signed = true }, { waitEmail = it }) else Home()
+    else if (!signed) Login({ signed = true }, { waitEmail = it }) else Home(onLogout = { Api.signOut(); signed = false })
 }
 
 @Composable
@@ -194,7 +201,7 @@ fun Otp(em: String, onOk: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun Home() {
+fun Home(onLogout: () -> Unit = {}) {
     var tab by remember { mutableIntStateOf(if (Demo.tab in 0..6) Demo.tab else 0) }
     val tabs = listOf("🏠" to "الرئيسية", "💳" to "المدفوعات", "👥" to "المطورون", "🗂" to "التطبيقات", "🚀" to "نشر", "💎" to "الباقات", "⚙️" to "الإعدادات")
     Column(Modifier.fillMaxSize()) {
@@ -211,7 +218,7 @@ fun Home() {
                 3 -> AppsTab()
                 4 -> PublishTab()
                 5 -> PlansTab()
-                else -> SettingsTab()
+                else -> SettingsTab(onLogout)
             }
         }
     }
@@ -719,7 +726,7 @@ fun PlanCard(p: JSONObject, onSaved: () -> Unit) {
 }
 
 @Composable
-fun SettingsTab() {
+fun SettingsTab(onLogout: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var num by remember { mutableStateOf("") }
     var mail by remember { mutableStateOf("") }
@@ -741,5 +748,9 @@ fun SettingsTab() {
             GButton("حفظ البريد", Modifier.fillMaxWidth()) { scope.launch { withContext(Dispatchers.IO) { Api.rpc("admin_set_setting", JSONObject().put("p_key", "admin_email").put("p_value", mail)) }; msg = "تم الحفظ" } }
         }
         if (msg.isNotBlank()) Text(msg, color = Good, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Column(Modifier.glass(22).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionTitle("🚪", "الجلسة", "تبقى مسجلاً على هذا الجهاز حتى تسجل الخروج")
+            GButton("تسجيل الخروج", Modifier.fillMaxWidth()) { onLogout() }
+        }
     }
 }

@@ -11,6 +11,65 @@ object Api {
     const val KEY = "sb_publishable_4FnzS0o1aLOOT3ZlORvVOg_zqvVYQ9p"
     var access = ""
     var email = ""
+    var refresh = ""
+    private var expiresAt = 0L
+    private var prefs: android.content.SharedPreferences? = null
+
+    /** Restore a saved session on app start; call once from the Activity. */
+    fun init(ctx: android.content.Context) {
+        prefs = ctx.applicationContext.getSharedPreferences("masadmin_session", android.content.Context.MODE_PRIVATE)
+        val p = prefs ?: return
+        access = p.getString("access", "") ?: ""
+        refresh = p.getString("refresh", "") ?: ""
+        email = p.getString("email", "") ?: ""
+        uid = p.getString("uid", "") ?: ""
+        expiresAt = p.getLong("expires_at", 0L)
+    }
+
+    private fun persist() {
+        prefs?.edit()
+            ?.putString("access", access)?.putString("refresh", refresh)
+            ?.putString("email", email)?.putString("uid", uid)
+            ?.putLong("expires_at", expiresAt)?.apply()
+    }
+
+    fun signOut() {
+        access = ""; refresh = ""; uid = ""; expiresAt = 0L
+        prefs?.edit()?.clear()?.apply()
+    }
+
+    /** Refresh the access token when it is expired or about to expire. Keeps the session on network errors. */
+    @Synchronized
+    fun ensureFresh(): Boolean {
+        if (access.isBlank()) return false
+        if (System.currentTimeMillis() / 1000 < expiresAt - 60) return true
+        if (refresh.isBlank()) return false
+        val (code, s) = call("POST", "/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", refresh), null)
+        return if (code in 200..299 && JSONObject(s).optString("access_token").isNotBlank()) {
+            saveSession(s, email)
+            true
+        } else {
+            if (code != -1) signOut() // refresh token rejected: session is dead
+            false
+        }
+    }
+
+    private fun saveSession(s: String, em: String) {
+        val j = JSONObject(s)
+        access = j.optString("access_token")
+        refresh = j.optString("refresh_token")
+        expiresAt = System.currentTimeMillis() / 1000 + j.optLong("expires_in", 3600)
+        uid = j.optJSONObject("user")?.optString("id") ?: uid
+        if (em.isNotBlank()) email = em
+        persist()
+    }
+
+    private fun callAuthed(method: String, path: String, body: JSONObject?): Pair<Int, String> {
+        if (access.isNotBlank() && System.currentTimeMillis() / 1000 >= expiresAt - 60) ensureFresh()
+        var r = call(method, path, body, access)
+        if (r.first == 401 && refresh.isNotBlank() && ensureFresh()) r = call(method, path, body, access)
+        return r
+    }
 
     private fun call(method: String, path: String, body: JSONObject?, token: String?): Pair<Int, String> = try {
         val c = URL(base + path).openConnection() as HttpURLConnection
@@ -30,7 +89,7 @@ object Api {
         if (code !in 200..299) return if (code == -1) "No connection" else "Sign-up failed"
         email = em.trim()
         val j = JSONObject(s)
-        if (j.optString("access_token").isNotBlank()) access = j.optString("access_token")
+        if (j.optString("access_token").isNotBlank()) saveSession(s, em.trim())
         return null
     }
 
@@ -38,7 +97,7 @@ object Api {
         val (code, s) = call("POST", "/auth/v1/verify",
             JSONObject().put("type", "signup").put("email", em.trim()).put("token", token.trim()), null)
         if (code !in 200..299) return if (code == -1) "No connection" else "Wrong or expired code"
-        access = JSONObject(s).optString("access_token"); email = em.trim()
+        saveSession(s, em.trim())
         return null
     }
 
@@ -50,15 +109,13 @@ object Api {
     fun login(em: String, pw: String): String? {
         val (code, s) = call("POST", "/auth/v1/token?grant_type=password", JSONObject().put("email", em.trim()).put("password", pw), null)
         if (code !in 200..299) return if (code == -1) "No connection" else "Wrong email or password"
-        val j = JSONObject(s)
-        access = j.optString("access_token"); email = em.trim()
-        uid = j.optJSONObject("user")?.optString("id") ?: ""
+        saveSession(s, em.trim())
         val (c2, s2) = rpc("admin_whoami")
-        if (c2 !in 200..299 || s2.trim() != "true") { access = ""; return "This account is not an admin" }
+        if (c2 !in 200..299 || s2.trim() != "true") { signOut(); return "This account is not an admin" }
         return null
     }
 
-    fun rpc(fn: String, args: JSONObject = JSONObject()): Pair<Int, String> = call("POST", "/rest/v1/rpc/" + fn, args, access)
+    fun rpc(fn: String, args: JSONObject = JSONObject()): Pair<Int, String> = callAuthed("POST", "/rest/v1/rpc/" + fn, args)
 
     var uid = ""
 
@@ -70,6 +127,7 @@ object Api {
     }
 
     fun uploadApk(path: String, bytes: ByteArray): Boolean = try {
+        if (access.isNotBlank() && System.currentTimeMillis() / 1000 >= expiresAt - 60) ensureFresh()
         val c = URL("$base/storage/v1/object/dev-uploads/$path").openConnection() as HttpURLConnection
         c.requestMethod = "POST"
         c.connectTimeout = 15000; c.readTimeout = 120000
@@ -84,6 +142,7 @@ object Api {
 
     /** Upload image bytes into the admin's folder in the public dev-assets bucket. Returns the public URL or null. */
     fun uploadAsset(path: String, bytes: ByteArray): String? = try {
+        if (access.isNotBlank() && System.currentTimeMillis() / 1000 >= expiresAt - 60) ensureFresh()
         val c = URL("$base/storage/v1/object/dev-assets/$path").openConnection() as HttpURLConnection
         c.requestMethod = "POST"
         c.connectTimeout = 15000; c.readTimeout = 60000

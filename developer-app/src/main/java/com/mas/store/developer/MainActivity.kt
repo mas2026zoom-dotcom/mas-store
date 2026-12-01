@@ -34,6 +34,7 @@ import java.security.MessageDigest
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Api.init(this)
         Demo.on = intent.getBooleanExtra("demo", false)
         Demo.tab = intent.getStringExtra("tab")?.toIntOrNull() ?: -1
         val demoScr = intent.getStringExtra("scr")
@@ -107,9 +108,9 @@ fun App(demoScr: String? = null) {
             Scr.Otp -> OtpScreen(onDone = { route() }, onBack = { scr = Scr.Auth })
             Scr.Register -> RegisterScreen(onDone = { route() })
             Scr.Plans -> PlansScreen(onDone = { route() })
-            Scr.Pending -> PendingScreen(onRefresh = { route() }, onLogout = { Api.access = ""; route() })
-            Scr.Pin -> PinScreen(onOk = { unlocked = true; scr = Scr.Home }, onLogout = { Api.access = ""; unlocked = false; route() })
-            Scr.Home -> HomeScreen(status, onLogout = { Api.access = ""; unlocked = false; route() })
+            Scr.Pending -> PendingScreen(onRefresh = { route() }, onLogout = { Api.signOut(); route() })
+            Scr.Pin -> PinScreen(onOk = { unlocked = true; scr = Scr.Home }, onLogout = { Api.signOut(); unlocked = false; route() })
+            Scr.Home -> HomeScreen(status, onLogout = { Api.signOut(); unlocked = false; route() })
         }
     }
 }
