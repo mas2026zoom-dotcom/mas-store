@@ -305,7 +305,7 @@ object Social {
 private val Gold = Color(0xFFFFC857)
 
 @Composable
-private fun Field(value: String, onChange: (String) -> Unit, hint: String, secret: Boolean = false, email: Boolean = false, single: Boolean = true) {
+fun Field(value: String, onChange: (String) -> Unit, hint: String, secret: Boolean = false, email: Boolean = false, single: Boolean = true) {
     val shape = RoundedCornerShape(14.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape).background(textColor().copy(alpha = 0.07f)).border(BorderStroke(0.6.dp, hairline()), shape)
@@ -324,7 +324,7 @@ private fun Field(value: String, onChange: (String) -> Unit, hint: String, secre
 }
 
 @Composable
-private fun PrimaryBtn(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryBtn(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
         Modifier.fillMaxWidth().clip(shape)

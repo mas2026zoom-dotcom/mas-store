@@ -1033,6 +1033,7 @@ fun SettingsScreen(apps: List<AppItem>, store: StoreInfo?, needUpdate: Boolean, 
     LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
         item { Header(tr("Settings", "الإعدادات"), "MAS STORE") }
         item { Box(Modifier.padding(horizontal = 18.dp).padding(bottom = 14.dp)) { AccountCard() } }
+        item { DeveloperCard() }
         item {
             Column(Modifier.padding(horizontal = 18.dp).fillMaxWidth().glass(26).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

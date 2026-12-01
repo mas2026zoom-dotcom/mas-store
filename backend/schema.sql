@@ -151,3 +151,14 @@ begin
   update developers set plan_status = p_status where user_id = p_user;
   if p_status in ('suspended','banned') then update dev_apps set status = 'unlisted' where developer_id = p_user and status = 'published'; end if;
 end $$;
+
+-- Developer status for the client screen.
+create or replace function dev_my_status() returns json language plpgsql security definer stable as $$
+declare d developers; pay text;
+begin
+  select * into d from developers where user_id = auth.uid();
+  if not found then return json_build_object('registered', false, 'plan_status', 'none'); end if;
+  select status into pay from payments where developer_id = d.user_id order by id desc limit 1;
+  return json_build_object('registered', true, 'plan_id', d.plan_id, 'plan_status', d.plan_status,
+    'expires', d.plan_expires_at, 'payment', pay);
+end $$;
