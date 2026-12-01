@@ -17,9 +17,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -35,24 +37,57 @@ private val Accent2 = Color(0xFF9B6BFF)
 private val Txt = Color(0xFFF2F6FF)
 private val Sub = Color(0xFF9FB0D8)
 private val Grad = Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))
+private val Green = Color(0xFF6BFFB0)
+private val Red = Color(0xFFFF8A80)
 
 private fun Modifier.glass(shape: RoundedCornerShape = RoundedCornerShape(22.dp)) = this
     .clip(shape)
     .background(CardTint.copy(alpha = 0.66f))
     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Accent.copy(alpha = 0.10f), Accent2.copy(alpha = 0.16f))), shape)
 
+object Demo {
+    var on = false
+    var tab = -1
+    val plans = listOf(
+        JSONObject("""{"id":"normal","price_egp":300,"max_apps":5,"max_games":5,"max_app_mb":40,"max_game_mb":80,"needs_approval":true}"""),
+        JSONObject("""{"id":"pro","price_egp":600,"max_apps":10,"max_games":5,"max_app_mb":90,"max_game_mb":80,"needs_approval":false}"""),
+        JSONObject("""{"id":"promax","price_egp":1200,"max_apps":15,"max_games":10,"max_app_mb":90,"max_game_mb":90,"needs_approval":false}"""))
+    val apps = listOf(
+        JSONObject("""{"id":"demo1","name_en":"لعبة المدينة","category":"game","version":"1.2.0","status":"published","downloads":1540,"rating":4.6,"comments":23}"""),
+        JSONObject("""{"id":"demo2","name_en":"محرر الصور","category":"app","version":"2.0.1","status":"pending","downloads":0,"rating":0.0,"comments":0}"""))
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { App() }
+        Demo.on = intent.getBooleanExtra("demo", false)
+        Demo.tab = intent.getStringExtra("tab")?.toIntOrNull() ?: -1
+        val demoScr = intent.getStringExtra("scr")
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                App(demoScr)
+            }
+        }
     }
 }
 
 private enum class Scr { Auth, Wait, Otp, Register, Plans, Pending, Pin, Home }
 
+private fun planAr(id: String) = when (id) { "normal" -> "العادية"; "pro" -> "برو"; "promax" -> "برو ماكس"; else -> id }
+private fun statusAr(s: String) = when (s) {
+    "pending" -> "قيد المراجعة"; "published" -> "منشور"; "unlisted" -> "مخفي"; "rejected" -> "مرفوض"
+    "active" -> "نشطة"; "none" -> "بدون باقة"; else -> s
+}
+
 @Composable
-fun App() {
-    var scr by remember { mutableStateOf(Scr.Auth) }
+fun App(demoScr: String? = null) {
+    var scr by remember {
+        mutableStateOf(when (demoScr) {
+            "wait" -> Scr.Wait; "register" -> Scr.Register; "plans" -> Scr.Plans
+            "pending" -> Scr.Pending; "pin" -> Scr.Pin; "home" -> Scr.Home
+            else -> Scr.Auth
+        })
+    }
     var status by remember { mutableStateOf<JSONObject?>(null) }
     var unlocked by remember { mutableStateOf(false) }
     var startSignup by remember { mutableStateOf(true) }
@@ -73,7 +108,7 @@ fun App() {
             }
         }
     }
-    LaunchedEffect(Unit) { route() }
+    LaunchedEffect(Unit) { if (!Demo.on) route() }
 
     Box(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
         when (scr) {
@@ -101,11 +136,11 @@ private fun Header(title: String, sub: String) {
 }
 
 @Composable
-private fun Field(v: String, on: (String) -> Unit, label: String, pass: Boolean = false, num: Boolean = false) {
+private fun Field(v: String, on: (String) -> Unit, label: String, pass: Boolean = false, num: Boolean = false, latin: Boolean = false) {
     OutlinedTextField(
         value = v, onValueChange = on, label = { Text(label) }, singleLine = true,
         visualTransformation = if (pass) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = if (num) KeyboardType.NumberPassword else KeyboardType.Text),
+        keyboardOptions = KeyboardOptions(keyboardType = if (num) KeyboardType.NumberPassword else if (latin) KeyboardType.Email else KeyboardType.Text),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Txt, unfocusedTextColor = Txt,
             focusedBorderColor = Accent, unfocusedBorderColor = Sub.copy(alpha = 0.4f),
@@ -124,7 +159,7 @@ private fun Primary(text: String, enabled: Boolean = true, on: () -> Unit) {
 
 @Composable
 private fun Err(msg: String?) {
-    if (!msg.isNullOrBlank()) Text(msg, color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+    if (!msg.isNullOrBlank()) Text(msg, color = Red, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable
@@ -138,10 +173,10 @@ fun AuthScreen(startSignup: Boolean = true, onWaiting: () -> Unit, onDone: () ->
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Developer", "Publish your apps and games on MAS STORE")
+        Header("المطورون", "انشر تطبيقاتك وألعابك على MAS STORE")
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.06f))) {
-                listOf(true to "Sign up", false to "Sign in").forEach { (m, t) ->
+                listOf(true to "حساب جديد", false to "تسجيل الدخول").forEach { (m, t) ->
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                         .background(if (signup == m) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
                         .clickable { signup = m; err = null }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -149,23 +184,23 @@ fun AuthScreen(startSignup: Boolean = true, onWaiting: () -> Unit, onDone: () ->
                     }
                 }
             }
-            Field(em, { em = it }, "Store email")
-            Field(pw, { pw = it }, "Password", pass = true)
-            if (signup) Field(pw2, { pw2 = it }, "Repeat password", pass = true)
+            Field(em, { em = it }, "البريد الإلكتروني", latin = true)
+            Field(pw, { pw = it }, "كلمة المرور", pass = true)
+            if (signup) Field(pw2, { pw2 = it }, "تأكيد كلمة المرور", pass = true)
             Err(err)
-            Primary(if (busy) "..." else if (signup) "Create account" else "Sign in", enabled = !busy) {
-                if (signup && pw != pw2) { err = "Passwords do not match"; return@Primary }
-                if (signup && pw.length < 6) { err = "Password must be at least 6 characters"; return@Primary }
+            Primary(if (busy) "..." else if (signup) "إنشاء الحساب" else "تسجيل الدخول", enabled = !busy) {
+                if (signup && pw != pw2) { err = "كلمتا المرور غير متطابقتين"; return@Primary }
+                if (signup && pw.length < 6) { err = "كلمة المرور 6 أحرف على الأقل"; return@Primary }
                 busy = true; err = null
                 scope.launch {
                     val e = withContext(Dispatchers.IO) { if (signup) Api.signUp(em, pw) else Api.login(em, pw) }
                     busy = false
-                    if (e != null) err = e
+                    if (e != null) err = if (e == "No connection") "لا يوجد اتصال بالإنترنت" else "بيانات الدخول غير صحيحة"
                     else if (signup && Api.access.isBlank()) onWaiting() else onDone()
                 }
             }
         }
-        Text("Test environment - no real payments yet", color = Sub.copy(alpha = 0.6f), fontSize = 11.sp)
+        Text("نسخة تجريبية - لا مدفوعات حقيقية بعد", color = Sub.copy(alpha = 0.6f), fontSize = 11.sp)
     }
 }
 
@@ -175,19 +210,19 @@ fun WaitScreen(onSignIn: () -> Unit, onCode: () -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Confirm your email", "We sent a confirmation link to " + Api.email)
+        Header("تأكيد البريد الإلكتروني", "أرسلنا رابط تأكيد إلى " + Api.email)
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Open the email and tap the confirmation link. Then come back here and sign in.", color = Txt, fontSize = 14.sp)
+            Text("افتح البريد واضغط على رابط التأكيد، ثم عد هنا وسجل الدخول.", color = Txt, fontSize = 14.sp)
             Err(err)
             if (info != null) Text(info!!, color = Accent, fontSize = 13.sp)
-            Primary("I confirmed - sign in") { onSignIn() }
-            Text("Resend email", color = Accent, fontSize = 13.sp, modifier = Modifier.clickable {
+            Primary("تم التأكيد - تسجيل الدخول") { onSignIn() }
+            Text("إعادة إرسال البريد", color = Accent, fontSize = 13.sp, modifier = Modifier.clickable {
                 scope.launch {
                     val e = withContext(Dispatchers.IO) { Api.resendCode(Api.email) }
-                    if (e != null) err = e else info = "Email sent again"
+                    if (e != null) err = "تعذر الإرسال، حاول لاحقاً" else info = "تم إرسال البريد مرة أخرى"
                 }
             })
-            Text("Enter a code instead", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onCode() })
+            Text("إدخال رمز بدلاً من ذلك", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onCode() })
         }
     }
 }
@@ -200,26 +235,26 @@ fun OtpScreen(onDone: () -> Unit, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Confirm your email", "Enter the 6-digit code sent to " + Api.email)
+        Header("تأكيد البريد الإلكتروني", "أدخل الرمز المكون من 6 أرقام المرسل إلى " + Api.email)
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field(code, { code = it.filter(Char::isDigit).take(6) }, "6-digit code", num = true)
+            Field(code, { code = it.filter(Char::isDigit).take(6) }, "الرمز (6 أرقام)", num = true)
             Err(err)
             if (info != null) Text(info!!, color = Accent, fontSize = 13.sp)
-            Primary(if (busy) "..." else "Confirm", enabled = !busy && code.length == 6) {
+            Primary(if (busy) "..." else "تأكيد", enabled = !busy && code.length == 6) {
                 busy = true; err = null
                 scope.launch {
                     val e = withContext(Dispatchers.IO) { Api.verifySignup(Api.email, code) }
                     busy = false
-                    if (e != null) err = e else onDone()
+                    if (e != null) err = "الرمز غير صحيح أو منتهي" else onDone()
                 }
             }
-            Text("Resend code", color = Accent, fontSize = 13.sp, modifier = Modifier.clickable {
+            Text("إعادة إرسال الرمز", color = Accent, fontSize = 13.sp, modifier = Modifier.clickable {
                 scope.launch {
                     val e = withContext(Dispatchers.IO) { Api.resendCode(Api.email) }
-                    if (e != null) err = e else info = "Code sent again"
+                    if (e != null) err = "تعذر الإرسال" else info = "تم إرسال الرمز مرة أخرى"
                 }
             })
-            Text("Back", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onBack() })
+            Text("رجوع", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onBack() })
         }
     }
 }
@@ -235,30 +270,30 @@ fun RegisterScreen(onDone: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Developer profile", "This appears on your apps in the store")
+        Header("ملف المطور", "يظهر هذا الاسم على تطبيقاتك في المتجر")
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field(first, { first = it }, "First name")
-            Field(last, { last = it }, "Second name")
-            Field(age, { age = it.filter(Char::isDigit).take(2) }, "Age (12+)", num = true)
-            Field(pin, { pin = it.filter(Char::isDigit).take(6) }, "Choose a 6-digit PIN", pass = true, num = true)
-            Field(pin2, { pin2 = it.filter(Char::isDigit).take(6) }, "Repeat PIN", pass = true, num = true)
+            Field(first, { first = it }, "الاسم الأول")
+            Field(last, { last = it }, "الاسم الثاني")
+            Field(age, { age = it.filter(Char::isDigit).take(2) }, "العمر (12 سنة فأكثر)", num = true)
+            Field(pin, { pin = it.filter(Char::isDigit).take(6) }, "اختر رمز PIN من 6 أرقام", pass = true, num = true)
+            Field(pin2, { pin2 = it.filter(Char::isDigit).take(6) }, "تأكيد الرمز", pass = true, num = true)
             Err(err)
-            Primary(if (busy) "..." else "Save", enabled = !busy) {
+            Primary(if (busy) "..." else "حفظ", enabled = !busy) {
                 when {
-                    first.isBlank() || last.isBlank() -> err = "Enter your name"
-                    (age.toIntOrNull() ?: 0) < 12 -> err = "You must be 12 or older"
-                    pin.length != 6 -> err = "PIN must be 6 digits"
-                    pin != pin2 -> err = "PINs do not match"
+                    first.isBlank() || last.isBlank() -> err = "أدخل اسمك"
+                    (age.toIntOrNull() ?: 0) < 12 -> err = "يجب أن يكون عمرك 12 سنة فأكثر"
+                    pin.length != 6 -> err = "الرمز يجب أن يكون 6 أرقام"
+                    pin != pin2 -> err = "الرمزان غير متطابقين"
                     else -> {
                         busy = true; err = null
                         scope.launch {
-                            val (code, s) = withContext(Dispatchers.IO) {
+                            val (code, _) = withContext(Dispatchers.IO) {
                                 Api.rpc("dev_register", JSONObject()
                                     .put("p_first", first).put("p_last", last)
                                     .put("p_age", age.toInt()).put("p_pin", pin))
                             }
                             busy = false
-                            if (code !in 200..299) err = "Could not save, try again" else onDone()
+                            if (code !in 200..299) err = "تعذر الحفظ، حاول مرة أخرى" else onDone()
                         }
                     }
                 }
@@ -278,45 +313,45 @@ fun PlansScreen(onDone: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        plans = withContext(Dispatchers.IO) { Api.plans() }
-        settings = withContext(Dispatchers.IO) {
+        plans = if (Demo.on) Demo.plans else withContext(Dispatchers.IO) { Api.plans() }
+        settings = if (Demo.on) JSONObject().put("vodafone_cash_number", "01012345678") else withContext(Dispatchers.IO) {
             val (c, s) = Api.get("/rest/v1/store_settings?select=key,value")
             val o = JSONObject()
             if (c in 200..299) { val a = org.json.JSONArray(s); for (i in 0 until a.length()) { val r = a.getJSONObject(i); o.put(r.getString("key"), r.getString("value")) } }
             o
         }
     }
-    val vcash = settings.optString("vodafone_cash_number").ifBlank { "ask the store admin" }
+    val vcash = settings.optString("vodafone_cash_number").ifBlank { "اسأل إدارة المتجر" }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Choose your plan", "Pay with Vodafone Cash, then the admin activates your plan")
+        Header("اختر باقتك", "ادفع بفودافون كاش وسيفعل المشرف باقتك")
         plans.forEach { p ->
             val sel = picked?.optString("id") == p.optString("id")
             Column(Modifier.glass().border(if (sel) 2.dp else 0.dp, if (sel) Brush.horizontalGradient(listOf(Accent, Accent2)) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)), RoundedCornerShape(22.dp))
                 .clickable { picked = p }.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(p.optString("name_en"), color = Txt, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(p.optInt("price_egp").toString() + " EGP/mo", color = Accent, fontWeight = FontWeight.Bold)
+                    Text(planAr(p.optString("id")), color = Txt, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${p.optInt("price_egp")} جنيه/شهر", color = Accent, fontWeight = FontWeight.Bold)
                 }
-                Text("${p.optInt("max_apps")} apps + ${p.optInt("max_games")} games - up to ${p.optInt("max_app_mb")} MB per app, ${p.optInt("max_game_mb")} MB per game", color = Sub, fontSize = 13.sp)
-                Text(if (p.optBoolean("needs_approval")) "Each publish needs admin approval" else "Publishes directly after automated checks", color = Sub.copy(alpha = 0.8f), fontSize = 12.sp)
+                Text("${p.optInt("max_apps")} تطبيقات + ${p.optInt("max_games")} ألعاب - حتى ${p.optInt("max_app_mb")} م.ب للتطبيق و${p.optInt("max_game_mb")} م.ب للعبة", color = Sub, fontSize = 13.sp)
+                Text(if (p.optBoolean("needs_approval")) "كل نشر يحتاج موافقة المشرف" else "النشر مباشر بعد الفحص الآلي", color = Sub.copy(alpha = 0.8f), fontSize = 12.sp)
             }
         }
         if (picked != null) {
             Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Send ${picked!!.optInt("price_egp")} EGP to Vodafone Cash:", color = Sub, fontSize = 13.sp)
+                Text("حول ${picked!!.optInt("price_egp")} جنيه إلى فودافون كاش:", color = Sub, fontSize = 13.sp)
                 Text(vcash, color = Txt, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Field(txn, { txn = it.filter(Char::isDigit) }, "Transaction number", num = true)
-                Field(phone, { phone = it.filter(Char::isDigit).take(11) }, "Your Vodafone number (optional)", num = true)
+                Field(txn, { txn = it.filter(Char::isDigit) }, "رقم العملية", num = true)
+                Field(phone, { phone = it.filter(Char::isDigit).take(11) }, "رقم فودافون الذي حولت منه (اختياري)", num = true)
                 Err(err)
-                Primary(if (busy) "..." else "Submit payment", enabled = !busy && txn.isNotBlank()) {
+                Primary(if (busy) "..." else "إرسال الدفع", enabled = !busy && txn.isNotBlank()) {
                     busy = true; err = null
                     scope.launch {
-                        val (code, s) = withContext(Dispatchers.IO) {
+                        val (code, _) = withContext(Dispatchers.IO) {
                             Api.rpc("dev_submit_payment", JSONObject()
                                 .put("p_plan", picked!!.optString("id")).put("p_txn", txn).put("p_sender_phone", phone))
                         }
                         busy = false
-                        if (code !in 200..299) err = "Could not submit, try again" else onDone()
+                        if (code !in 200..299) err = "تعذر الإرسال، حاول مرة أخرى" else onDone()
                     }
                 }
             }
@@ -327,13 +362,13 @@ fun PlansScreen(onDone: () -> Unit) {
 @Composable
 fun PendingScreen(onRefresh: () -> Unit, onLogout: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Payment under review", "The admin is checking your Vodafone Cash transfer")
+        Header("الدفع قيد المراجعة", "المشرف يراجع تحويل فودافون كاش")
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Activation usually takes up to 30 minutes.", color = Txt, fontSize = 15.sp)
-            Text("You will see your dashboard here as soon as your plan is active.", color = Sub, fontSize = 13.sp)
+            Text("التفعيل يستغرق عادة حتى 30 دقيقة.", color = Txt, fontSize = 15.sp)
+            Text("ستظهر لوحة التحكم هنا فور تفعيل باقتك.", color = Sub, fontSize = 13.sp)
         }
-        Primary("Refresh") { onRefresh() }
-        Text("Sign out", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onLogout() })
+        Primary("تحديث") { onRefresh() }
+        Text("تسجيل الخروج", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onLogout() })
     }
 }
 
@@ -344,26 +379,26 @@ fun PinScreen(onOk: () -> Unit, onLogout: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Enter your PIN", "Your developer area is locked")
+        Header("أدخل رمز PIN", "منطقة المطور الخاصة بك مقفلة")
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field(pin, { pin = it.filter(Char::isDigit).take(6) }, "6-digit PIN", pass = true, num = true)
+            Field(pin, { pin = it.filter(Char::isDigit).take(6) }, "الرمز (6 أرقام)", pass = true, num = true)
             Err(err)
-            Primary(if (busy) "..." else "Unlock", enabled = !busy && pin.length == 6) {
+            Primary(if (busy) "..." else "فتح", enabled = !busy && pin.length == 6) {
                 busy = true; err = null
                 scope.launch {
                     val (code, s) = withContext(Dispatchers.IO) { Api.rpc("dev_check_pin", JSONObject().put("p_pin", pin)) }
                     busy = false
-                    if (code !in 200..299) err = "Locked, try later" else if (s.trim() == "true") onOk() else err = "Wrong PIN"
+                    if (code !in 200..299) err = "مقفل مؤقتاً، حاول لاحقاً" else if (s.trim() == "true") onOk() else err = "الرمز غير صحيح"
                 }
             }
-            Text("Sign out", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onLogout() })
+            Text("تسجيل الخروج", color = Sub, fontSize = 13.sp, modifier = Modifier.clickable { onLogout() })
         }
     }
 }
 
 @Composable
 fun HomeScreen(status: JSONObject?, onLogout: () -> Unit) {
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(if (Demo.tab in 0..2) Demo.tab else 0) }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
@@ -373,7 +408,7 @@ fun HomeScreen(status: JSONObject?, onLogout: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(14.dp).glass(RoundedCornerShape(26.dp)).padding(6.dp)) {
-            listOf("My apps", "Publish", "Stats").forEachIndexed { i, t ->
+            listOf("تطبيقاتي", "نشر", "الإحصائيات").forEachIndexed { i, t ->
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
                     .background(if (tab == i) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
                     .clickable { tab = i }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -381,7 +416,7 @@ fun HomeScreen(status: JSONObject?, onLogout: () -> Unit) {
                 }
             }
         }
-        Text("Sign out", color = Sub.copy(alpha = 0.6f), fontSize = 11.sp,
+        Text("تسجيل الخروج", color = Sub.copy(alpha = 0.6f), fontSize = 11.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally).clickable { onLogout() }.padding(bottom = 6.dp))
     }
 }
@@ -389,22 +424,22 @@ fun HomeScreen(status: JSONObject?, onLogout: () -> Unit) {
 @Composable
 fun MyAppsTab() {
     var apps by remember { mutableStateOf(listOf<JSONObject>()) }
-    LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { Api.myApps() } }
+    LaunchedEffect(Unit) { apps = if (Demo.on) Demo.apps else withContext(Dispatchers.IO) { Api.myApps() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("My apps", "Everything you published")
-        if (apps.isEmpty()) Text("No apps yet. Publish your first one from the Publish tab.", color = Sub, fontSize = 13.sp)
+        Header("تطبيقاتي", "كل ما نشرته")
+        if (apps.isEmpty()) Text("لا توجد تطبيقات بعد. انشر أول تطبيق من تبويب نشر.", color = Sub, fontSize = 13.sp)
         apps.forEach { a ->
             Column(Modifier.glass().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(a.optString("name_en"), color = Txt, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(a.optString("status"), color = when (a.optString("status")) {
-                        "published" -> Color(0xFF6BFFB0); "rejected" -> Color(0xFFFF8A80); else -> Accent }, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(statusAr(a.optString("status")), color = when (a.optString("status")) {
+                        "published" -> Green; "rejected" -> Red; else -> Accent }, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("v" + a.optString("version") + " - " + a.optString("category"), color = Sub, fontSize = 12.sp)
+                Text("الإصدار " + a.optString("version") + " - " + (if (a.optString("category") == "game") "لعبة" else "تطبيق"), color = Sub, fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("${a.optInt("downloads")} downloads", color = Sub, fontSize = 12.sp)
-                    Text("${a.optDouble("rating")} rating", color = Sub, fontSize = 12.sp)
-                    Text("${a.optInt("comments")} comments", color = Sub, fontSize = 12.sp)
+                    Text("${a.optInt("downloads")} تحميل", color = Sub, fontSize = 12.sp)
+                    Text("${a.optDouble("rating")} تقييم", color = Sub, fontSize = 12.sp)
+                    Text("${a.optInt("comments")} تعليق", color = Sub, fontSize = 12.sp)
                 }
             }
         }
@@ -436,10 +471,10 @@ fun PublishTab() {
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Publish", "Upload a new app or game")
+        Header("نشر", "ارفع تطبيقاً أو لعبة جديدة")
         Column(Modifier.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.06f))) {
-                listOf("app" to "App", "game" to "Game").forEach { (m, t) ->
+                listOf("app" to "تطبيق", "game" to "لعبة").forEach { (m, t) ->
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                         .background(if (cat == m) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
                         .clickable { cat = m }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -447,40 +482,40 @@ fun PublishTab() {
                     }
                 }
             }
-            Field(nameEn, { nameEn = it }, "Name (English)")
-            Field(nameAr, { nameAr = it }, "Name (Arabic)")
-            Field(pkg, { pkg = it }, "Package (com.example.app)")
-            Field(version, { version = it }, "Version (1.0.0)")
-            Field(subEn, { subEn = it }, "Subtitle (English, optional)")
-            Field(subAr, { subAr = it }, "Subtitle (Arabic, optional)")
-            Field(descEn, { descEn = it }, "Description (English, optional)")
-            Field(descAr, { descAr = it }, "Description (Arabic, optional)")
+            Field(nameEn, { nameEn = it }, "الاسم (إنجليزي)")
+            Field(nameAr, { nameAr = it }, "الاسم (عربي)")
+            Field(pkg, { pkg = it }, "اسم الحزمة (com.example.app)")
+            Field(version, { version = it }, "الإصدار (1.0.0)")
+            Field(subEn, { subEn = it }, "الوصف المختصر (إنجليزي، اختياري)")
+            Field(subAr, { subAr = it }, "الوصف المختصر (عربي، اختياري)")
+            Field(descEn, { descEn = it }, "الوصف (إنجليزي، اختياري)")
+            Field(descAr, { descAr = it }, "الوصف (عربي، اختياري)")
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))
                 .clickable { pick.launch("*/*") }.padding(14.dp)) {
-                Text(if (apk == null) "Pick APK file" else "$apkName (${apk!!.size / 1048576} MB)", color = if (apk == null) Sub else Accent, fontSize = 14.sp)
+                Text(if (apk == null) "اختر ملف APK" else "$apkName (${apk!!.size / 1048576} م.ب)", color = if (apk == null) Sub else Accent, fontSize = 14.sp)
             }
             Err(err)
-            if (done) Text("Submitted. Track it in My apps.", color = Color(0xFF6BFFB0), fontSize = 13.sp)
-            Primary(if (busy) "Uploading..." else "Publish", enabled = !busy && apk != null) {
+            if (done) Text("تم الإرسال. تابعه في تطبيقاتي.", color = Green, fontSize = 13.sp)
+            Primary(if (busy) "جار الرفع..." else "نشر", enabled = !busy && apk != null) {
                 val bytes = apk ?: return@Primary
-                if (nameEn.isBlank() || pkg.isBlank() || version.isBlank()) { err = "Name, package and version are required"; return@Primary }
+                if (nameEn.isBlank() || pkg.isBlank() || version.isBlank()) { err = "الاسم والحزمة والإصدار مطلوبة"; return@Primary }
                 busy = true; err = null; done = false
                 scope.launch {
                     val r = withContext(Dispatchers.IO) {
                         val (c0, chk) = Api.rpc("dev_can_publish", JSONObject().put("p_category", cat).put("p_size_bytes", bytes.size))
-                        if (c0 !in 200..299 || chk.trim() != "\"ok\"") return@withContext "Not allowed: " + chk.trim().removeSurrounding("\"")
+                        if (c0 !in 200..299 || chk.trim() != "\"ok\"") return@withContext "غير مسموح: تجاوزت حدود باقتك أو حجم الملف"
                         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
                         val appId = pkg.trim().replace(".", "-")
                         val path = Api.uid + "/" + appId + ".apk"
-                        if (!Api.uploadApk(path, bytes)) return@withContext "Upload failed, try again"
-                        val (c1, s1) = Api.rpc("dev_register_app", JSONObject()
+                        if (!Api.uploadApk(path, bytes)) return@withContext "فشل رفع الملف، حاول مرة أخرى"
+                        val (c1, _) = Api.rpc("dev_register_app", JSONObject()
                             .put("p_id", appId).put("p_package", pkg.trim()).put("p_category", cat)
                             .put("p_name_en", nameEn).put("p_name_ar", nameAr.ifBlank { nameEn })
                             .put("p_subtitle_en", subEn).put("p_subtitle_ar", subAr)
                             .put("p_description_en", descEn).put("p_description_ar", descAr)
                             .put("p_version", version).put("p_version_code", 1)
                             .put("p_size", bytes.size).put("p_sha256", sha))
-                        if (c1 !in 200..299) "Save failed, try again"
+                        if (c1 !in 200..299) "تعذر الحفظ، حاول مرة أخرى"
                         else { Api.rpc("dev_set_apk_path", JSONObject().put("p_app", appId).put("p_path", path)); null }
                     }
                     busy = false
@@ -494,18 +529,18 @@ fun PublishTab() {
 @Composable
 fun StatsTab() {
     var apps by remember { mutableStateOf(listOf<JSONObject>()) }
-    LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { Api.myApps() } }
+    LaunchedEffect(Unit) { apps = if (Demo.on) Demo.apps else withContext(Dispatchers.IO) { Api.myApps() } }
     val dl = apps.sumOf { it.optInt("downloads") }
     val cm = apps.sumOf { it.optInt("comments") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header("Stats", "How your apps are doing")
+        Header("الإحصائيات", "أداء تطبيقاتك")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f).glass().padding(16.dp)) { Text("$dl", color = Accent, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Text("Downloads", color = Sub, fontSize = 12.sp) }
-            Column(Modifier.weight(1f).glass().padding(16.dp)) { Text("$cm", color = Accent2, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Text("Comments", color = Sub, fontSize = 12.sp) }
+            Column(Modifier.weight(1f).glass().padding(16.dp)) { Text("$dl", color = Accent, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Text("التحميلات", color = Sub, fontSize = 12.sp) }
+            Column(Modifier.weight(1f).glass().padding(16.dp)) { Text("$cm", color = Accent2, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Text("التعليقات", color = Sub, fontSize = 12.sp) }
         }
         Column(Modifier.glass().padding(16.dp)) {
-            Text("Ratings and comments", color = Txt, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text("Live numbers appear here once the store catalog is connected to your apps.", color = Sub, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("التقييمات والتعليقات", color = Txt, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("ستظهر الأرقام الحية هنا فور ربط المتجر بتطبيقاتك.", color = Sub, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
