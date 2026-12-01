@@ -501,7 +501,7 @@ fun PublishWizard() {
                 val active = i == step; val passed = i < step
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(50))
-                        .background(if (active) Grad else if (passed) accent().copy(alpha = 0.25f) else (if (LocalDark.current) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)))
+                        .background(if (active) Grad else Brush.horizontalGradient(listOf(if (passed) accent().copy(alpha = 0.25f) else (if (LocalDark.current) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)), if (passed) accent().copy(alpha = 0.25f) else (if (LocalDark.current) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)))))
                         .pressScale { if (passed) step = i }
                         .padding(vertical = 7.dp), contentAlignment = Alignment.Center
                 ) { Text(s, color = if (active) Color.White else if (passed) accent() else subColor(), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
