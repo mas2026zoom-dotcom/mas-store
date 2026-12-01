@@ -16,7 +16,10 @@ insert into plans values
  ('pro','Pro','برو',600, 10,5, 90,80, false),
  ('promax','Pro Max','برو ماكس',1200, 15,10, 90,90, false);
 
-create table admins (user_id uuid primary key references auth.users on delete cascade);
+-- Admin is claimed by EMAIL and only counts once Supabase has confirmed that the signed-in user owns the inbox
+-- (email confirmation by 6-digit code must be ON), so installing the app first does not let anyone else take it.
+create table admins (email text primary key check (email = lower(email)));
+insert into admins(email) values ('hamojoker25@gmail.com') on conflict do nothing;
 
 create table developers (
   user_id uuid primary key references auth.users on delete cascade,
@@ -50,7 +53,9 @@ create table dev_apps (
 );
 
 create or replace function is_admin() returns boolean language sql stable security definer as
-$$ select exists (select 1 from admins where user_id = auth.uid()) $$;
+$$ select exists (
+     select 1 from auth.users u join admins a on a.email = lower(u.email)
+     where u.id = auth.uid() and u.email_confirmed_at is not null) $$;
 
 alter table store_settings enable row level security;
 alter table plans enable row level security;
