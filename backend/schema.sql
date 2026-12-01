@@ -162,3 +162,41 @@ begin
   return json_build_object('registered', true, 'plan_id', d.plan_id, 'plan_status', d.plan_status,
     'expires', d.plan_expires_at, 'payment', pay);
 end $$;
+
+-- Admin app helpers.
+create or replace function admin_whoami() returns boolean language sql stable security definer as $$ select is_admin() $$;
+create or replace function admin_list_payments() returns setof json language plpgsql security definer stable as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  return query select json_build_object('id', p.id, 'developer', d.first_name || ' ' || d.last_name, 'plan_id', p.plan_id,
+    'amount_egp', p.amount_egp, 'txn_number', p.txn_number, 'sender_phone', p.sender_phone, 'status', p.status, 'created_at', p.created_at)
+    from payments p join developers d on d.user_id = p.developer_id order by p.id desc limit 200;
+end $$;
+create or replace function admin_list_developers() returns setof json language plpgsql security definer stable as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  return query select json_build_object('user_id', d.user_id, 'first_name', d.first_name, 'last_name', d.last_name, 'age', d.age,
+    'email', u.email, 'plan_id', d.plan_id, 'plan_status', d.plan_status)
+    from developers d join auth.users u on u.id = d.user_id order by d.created_at desc limit 200;
+end $$;
+create or replace function admin_list_apps() returns setof json language plpgsql security definer stable as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  return query select json_build_object('id', a.id, 'name_en', a.name_en, 'category', a.category, 'version', a.version,
+    'package', a.package, 'status', a.status) from dev_apps a order by a.created_at desc limit 200;
+end $$;
+create or replace function admin_publish(p_app text) returns void language plpgsql security definer as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  update dev_apps set status = 'published', updated_at = now() where id = p_app and status = 'pending';
+end $$;
+create or replace function admin_get_settings() returns setof json language plpgsql security definer stable as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  return query select json_build_object('key', key, 'value', value) from store_settings;
+end $$;
+create or replace function admin_set_setting(p_key text, p_value text) returns void language plpgsql security definer as $$
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  insert into store_settings(key, value) values (p_key, p_value) on conflict (key) do update set value = excluded.value;
+end $$;
