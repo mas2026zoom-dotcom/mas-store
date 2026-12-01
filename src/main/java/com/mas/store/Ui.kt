@@ -184,23 +184,39 @@ fun Modifier.liveGlass(source: GraphicsLayer, shape: Shape, blur: Float = 40f, t
     val t2 = if (dark) Color(0xFF111A35).copy(alpha = tintAlpha.coerceAtLeast(0.86f)) else Color.White.copy(alpha = tintAlpha.coerceAtLeast(0.88f))
     return this.clip(shape)
         .drawBehind { drawRect(t2) }
-        .border(BorderStroke(0.8.dp, edge), shape)
+        .glassShape(shape, true)
 }
 
+/** Frosted glass surface: translucent tint, bright specular edge on the top-left, soft inner glow, no costly blur. */
 @Composable
-fun Modifier.glass(radius: Int = 20, strong: Boolean = false): Modifier {
+fun Modifier.glass(radius: Int = 20, strong: Boolean = false): Modifier = glassShape(RoundedCornerShape(radius.dp), strong)
+
+@Composable
+fun Modifier.glassShape(shape: Shape, strong: Boolean = false): Modifier {
     val dark = LocalDark.current
-    val shape = RoundedCornerShape(radius.dp)
-    val fill = if (dark) Brush.verticalGradient(
-        listOf(Color(0xFF9DB8FF).copy(alpha = if (strong) 0.16f else 0.11f), Color(0xFF6C7DFF).copy(alpha = 0.035f))
-    ) else Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = if (strong) 0.95f else 0.80f), Color.White.copy(alpha = 0.55f))
+    val fill = if (dark) Brush.linearGradient(
+        listOf(
+            Color(0xFFBFD2FF).copy(alpha = if (strong) 0.20f else 0.14f),
+            Color(0xFF7C8CFF).copy(alpha = if (strong) 0.09f else 0.05f),
+            Color(0xFF5CD6FF).copy(alpha = 0.07f),
+        )
+    ) else Brush.linearGradient(
+        listOf(Color.White.copy(alpha = if (strong) 0.92f else 0.74f), Color.White.copy(alpha = 0.46f))
     )
-    val stroke = Brush.verticalGradient(
-        if (dark) listOf(Color(0xFF5CD6FF).copy(alpha = 0.34f), Color(0xFF9B6BFF).copy(alpha = 0.10f))
-        else listOf(Color.White, Color(0xFFDDE1E7).copy(alpha = 0.7f))
+    val stroke = Brush.linearGradient(
+        if (dark) listOf(Color.White.copy(alpha = 0.55f), Color(0xFF5CD6FF).copy(alpha = 0.14f), Color(0xFF9B6BFF).copy(alpha = 0.34f))
+        else listOf(Color.White, Color(0xFFCBD3E0).copy(alpha = 0.55f), Color.White.copy(alpha = 0.9f))
     )
-    return this.clip(shape).background(fill).border(BorderStroke(0.8.dp, stroke), shape)
+    return this.clip(shape).background(fill).drawWithContent {
+        // specular sheen across the top third
+        drawRect(
+            Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = if (dark) 0.10f else 0.35f), Color.Transparent),
+                startY = 0f, endY = size.height * 0.42f
+            )
+        )
+        drawContent()
+    }.border(BorderStroke(1.dp, stroke), shape)
 }
 
 @Composable
@@ -356,15 +372,25 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
 @Composable
 fun Ambient() {
     val dark = LocalDark.current
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "aurora")
+    val p by t.animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(26000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "aurora-p"
+    )
     Canvas(Modifier.fillMaxSize()) {
-        val a = if (dark) 0.34f else 0.30f
+        val a = if (dark) 0.42f else 0.34f
+        val ang = p * 2f * Math.PI.toFloat()
         fun blob(c: Color, x: Float, y: Float, r: Float) = drawCircle(
             Brush.radialGradient(listOf(c.copy(alpha = a), Color.Transparent), Offset(size.width * x, size.height * y), size.width * r),
             radius = size.width * r, center = Offset(size.width * x, size.height * y)
         )
-        blob(Color(0xFF4F8CFF), 1.0f, 0.0f, 0.95f)
-        blob(Color(0xFF9B6BFF), 0.0f, 0.55f, 0.8f)
-        blob(Color(0xFF22D3EE), 0.85f, 1.0f, 0.75f)
+        val s1 = kotlin.math.sin(ang); val c1 = kotlin.math.cos(ang)
+        val s2 = kotlin.math.sin(ang + 2.1f); val c2 = kotlin.math.cos(ang + 4.2f)
+        blob(Color(0xFF4F8CFF), 0.95f + 0.10f * c1, 0.05f + 0.06f * s1, 0.95f)
+        blob(Color(0xFF9B6BFF), 0.05f + 0.12f * s2, 0.52f + 0.08f * c2, 0.80f)
+        blob(Color(0xFF22D3EE), 0.82f + 0.10f * s1, 0.98f - 0.07f * c1, 0.78f)
+        blob(Color(0xFFFF5CA8), 0.50f + 0.18f * c2, 0.30f + 0.10f * s2, 0.42f)
     }
 }
 
