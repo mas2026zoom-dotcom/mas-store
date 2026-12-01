@@ -23,7 +23,7 @@ jobs:
           set -e
           SRC=https://github.com/mas2026zoom-dotcom/mas-microbus-life/releases/download/apk-r63/mas-microbus-life.apk
           SHAPIN=bcc16e7717703ad7b69b9d58954e1759d5f1a66068ca240bcc0bfcf6b34abee3
-          CERTPIN=06:9c:d0:32:9f:af:76:12:e9:51:77:27:68:d5:73:85:65:96:5b:9f:2c:46:8b:b8:59:a3:74:f9:ba:54:87:8a
+          CERTPIN=069cd0329faf7612e951772768d5738565965b9f2c468bb859a374f9ba54878a
           curl -fsSL "$SRC" -o /tmp/microbuslife.apk
           echo "$(sha256sum /tmp/microbuslife.apk | cut -d' ' -f1)  expected $SHAPIN"
           [ "$(sha256sum /tmp/microbuslife.apk | cut -d' ' -f1)" = "$SHAPIN" ] || { echo "sha mismatch, aborting"; exit 1; }
