@@ -630,42 +630,46 @@ fun TodayScreen(apps: List<AppItem>, onOpen: (AppItem) -> Unit, onSettings: () -
 @Composable
 fun Hero(app: AppItem, onClick: () -> Unit) {
     val ar = LocalAr.current
+    val dk = LocalDark.current
+    val tMain = if (dk) Color.White else Color(0xFF0E1426)
+    val tSub = if (dk) Color.White.copy(alpha = 0.78f) else Color(0xFF0E1426).copy(alpha = 0.62f)
         val shape = RoundedCornerShape(26.dp)
     Box(
         Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(330.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF1B2B58).copy(alpha = 0.72f), Color(0xFF0B1230).copy(alpha = 0.80f))))
-            .glassShape(shape, true)
+            .background(if (dk) Brush.verticalGradient(listOf(Color(0xFF1B2B58).copy(alpha = 0.72f), Color(0xFF0B1230).copy(alpha = 0.80f)))
+                else Brush.verticalGradient(listOf(Color.White, Color(app.color).copy(alpha = 0.10f))))
+            .then(if (dk) Modifier.glassShape(shape, true) else Modifier.border(BorderStroke(1.6.dp, Brush.linearGradient(listOf(Color(app.color).copy(alpha = 0.85f), Color(app.color).copy(alpha = 0.25f)))), shape))
             .pressScale(onClick)
     ) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.radialGradient(
-                    listOf(Color(app.color).copy(alpha = 0.55f), Color(app.color).copy(alpha = 0.16f), Color.Transparent),
+                    listOf(Color(app.color).copy(alpha = if (dk) 0.55f else 0.22f), Color(app.color).copy(alpha = if (dk) 0.16f else 0.06f), Color.Transparent),
                     center = Offset(540f, 420f), radius = 900f
                 )
             )
         )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.38f)))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (dk) 0.38f else 0f)))))
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-            Text(tr("FEATURED", "مميز"), color = Color.White.copy(alpha = 0.78f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(tr("FEATURED", "مميز"), color = tSub, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(Modifier.height(4.dp))
-            Text(app.name.get(ar), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, letterSpacing = (-0.4).sp)
-            Text(app.subtitle.get(ar), color = Color.White.copy(alpha = 0.78f), fontSize = 14.sp, maxLines = 2)
+            Text(app.name.get(ar), color = tMain, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, letterSpacing = (-0.4).sp)
+            Text(app.subtitle.get(ar), color = tSub, fontSize = 14.sp, maxLines = 2)
         }
         Box(Modifier.align(Alignment.Center).padding(top = 38.dp)) { AppIcon(app, 112) }
         Row(
             Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                .background(if (dk) Color.Black.copy(alpha = 0.18f) else Color.White, RoundedCornerShape(18.dp))
                 .glassShape(RoundedCornerShape(18.dp), true)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppIcon(app, 40)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(app.name.get(ar), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(sizeText(app.size, ar) + "  •  v" + app.version, color = Color.White.copy(alpha = 0.7f), fontSize = 11.5.sp, maxLines = 1)
+                Text(app.name.get(ar), color = tMain, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sizeText(app.size, ar) + "  •  v" + app.version, color = tSub, fontSize = 11.5.sp, maxLines = 1)
             }
-            androidx.compose.runtime.CompositionLocalProvider(LocalDark provides true) { GetButton(app) }
+            GetButton(app)
         }
     }
 }
