@@ -638,14 +638,14 @@ fun Hero(app: AppItem, onClick: () -> Unit) {
     Box(
         Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(330.dp).clip(shape)
             .background(if (dk) Brush.verticalGradient(listOf(Color(0xFF1B2B58).copy(alpha = 0.72f), Color(0xFF0B1230).copy(alpha = 0.80f)))
-                else Brush.verticalGradient(listOf(Color.White, Color(app.color).copy(alpha = 0.10f))))
+                else Brush.verticalGradient(listOf(Color.White, Color.White)))
             .then(if (dk) Modifier.glassShape(shape, true) else Modifier.border(BorderStroke(1.6.dp, Brush.linearGradient(listOf(Color(app.color).copy(alpha = 0.85f), Color(app.color).copy(alpha = 0.25f)))), shape))
             .pressScale(onClick)
     ) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.radialGradient(
-                    listOf(Color(app.color).copy(alpha = if (dk) 0.55f else 0.22f), Color(app.color).copy(alpha = if (dk) 0.16f else 0.06f), Color.Transparent),
+                    listOf(Color(app.color).copy(alpha = if (dk) 0.55f else 0f), Color(app.color).copy(alpha = if (dk) 0.16f else 0f), Color.Transparent),
                     center = Offset(540f, 420f), radius = 900f
                 )
             )
