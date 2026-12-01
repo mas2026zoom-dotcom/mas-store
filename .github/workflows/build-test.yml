@@ -1,5 +1,7 @@
 name: Build test (no publish)
 on:
+  push:
+    branches: [upgrade-v2]
   workflow_dispatch:
 permissions:
   contents: read
