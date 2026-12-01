@@ -174,6 +174,36 @@
         "ar": "النسخة الكاملة: فيديو شرح لكل محاضرة (34 فيديو) قبل المحتوى والتمارين. شغال بدون إنترنت."
       },
       "featured": false
+    },
+    {
+      "id": "mas-developer",
+      "package": "com.mas.store.developer",
+      "name": {
+        "en": "MAS Developer",
+        "ar": "مطور MAS"
+      },
+      "subtitle": {
+        "en": "Publish your apps and games on MAS STORE",
+        "ar": "انشر تطبيقاتك وألعابك على MAS STORE"
+      },
+      "category": "app",
+      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/catalog/icons/mas-developer.png",
+      "color": "#22C7EA",
+      "screenshots": [],
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apps/mas-developer.apk",
+      "version": "0.1.0",
+      "versionCode": 1,
+      "size": 8796606,
+      "sha256": "b42d7383f1e374ee09567cecf9a6cf4978e7a949ab8e3ba6143704f5e1f3f2e6",
+      "description": {
+        "en": "Create your developer account, choose a plan, and publish your apps and games on MAS STORE. Track downloads, ratings and comments from your dashboard.",
+        "ar": "أنشئ حساب مطور، اختر باقتك، وانشر تطبيقاتك وألعابك على MAS STORE. تابع التحميلات والتقييمات والتعليقات من لوحة التحكم."
+      },
+      "whatsNew": {
+        "en": "First release.",
+        "ar": "الإصدار الأول."
+      },
+      "featured": false
     }
   ],
   "store": {
