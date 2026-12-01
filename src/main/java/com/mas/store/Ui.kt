@@ -296,6 +296,9 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
     var later by remember { mutableStateOf(false) }
     BackHandler(enabled = forced) { }
     LaunchedEffect(apps) {
+        if (apps.isNotEmpty()) Downloads.syncWithCatalog(ctx, apps)
+    }
+    LaunchedEffect(apps) {
         if (!handled && openId != null) {
             val a = apps.firstOrNull { it.id == openId }
             if (a != null) {

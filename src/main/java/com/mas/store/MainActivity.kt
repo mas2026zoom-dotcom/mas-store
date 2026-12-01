@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Account.init(this)
+        Downloads.restore(applicationContext)
         Social.refreshStats()
         Account.handleCallback(intent?.data, false)
         Push.ensureChannel(this)

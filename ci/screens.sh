@@ -67,3 +67,28 @@ adb shell pm list packages | grep -E 'com.mas.alsalah' > shots/installed.txt || 
 ls -la shots
 adb logcat -d -s AndroidRuntime:E > shots/crash.log 2>&1 || true; [ -s shots/crash.log ] || rm -f shots/crash.log
 exit 0
+
+# --- Download flow: start, leave app, finish in background, return -> install (no re-download) ---
+adb shell cmd uimode night yes || true
+adb shell run-as $PKG rm -rf cache/apks 2>/dev/null || true
+adb shell am start -S -n $PKG/.MainActivity --es ob skip --es open alsalah --es get 1 > /dev/null 2>&1
+sleep 6
+shot 20-dl-progress
+adb shell input keyevent KEYCODE_HOME
+# wait for the background download to finish (completed file appears, no .part left)
+ok=""
+for i in $(seq 1 40); do
+  sleep 3
+  if adb shell run-as $PKG ls cache/apks 2>/dev/null | grep -q "^alsalah.apk$"; then ok="yes"; break; fi
+done
+echo "background download finished: $ok"
+adb shell run-as $PKG ls -l cache/apks > shots/dl-files.txt 2>&1 || true
+# reopen the store (warm start) -> should offer install, not restart the download
+adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1
+sleep 6
+shot 21-dl-finished-install
+adb shell input keyevent KEYCODE_BACK > /dev/null 2>&1
+sleep 2
+shot 22-dl-install-button
+adb shell run-as $PKG ls -l cache/apks >> shots/dl-files.txt 2>&1 || true
+if adb shell run-as $PKG ls cache/apks 2>/dev/null | grep -q ".part"; then echo "RE-DOWNLOAD DETECTED" | tee shots/dl-bug.txt; else echo "no re-download" | tee shots/dl-ok.txt; fi

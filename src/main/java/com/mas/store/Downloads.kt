@@ -74,10 +74,20 @@ object Downloads {
         try { install(ctx, p) } catch (e: Exception) { installerOpen = false }
     }
 
+    private val prompted = java.util.Collections.synchronizedSet(HashSet<String>())
+
     /** Called when the store comes back to the foreground: the previous installer is closed, so open the next one. */
     fun onResumed(ctx: Context) {
         installerOpen = false
         settlePending(ctx)
+        restore(ctx)
+        // Returning with a finished download (e.g. from the notification): offer the installer once per app.
+        HashMap(states).forEach { (id, st) ->
+            if (st is Dl.Ready && !prompted.contains(id) && File(st.path).exists()) {
+                prompted.add(id)
+                queueInstall(ctx, st.path)
+            }
+        }
         pump(ctx)
     }
 
@@ -91,7 +101,73 @@ object Downloads {
         jobs[id]?.cancel()
         try { conns[id]?.disconnect() } catch (e: Exception) {}
         File(File(ctx.applicationContext.cacheDir, "apks"), "$id.apk.part").delete()
+        dropReady(ctx.applicationContext, id)
         states.remove(id)
+    }
+
+    private fun readySet(ctx: Context) = HashSet(prefs(ctx).getStringSet("ready", emptySet()) ?: emptySet())
+
+    private fun saveReady(ctx: Context, app: AppItem, path: String) {
+        val set = readySet(ctx)
+        set.removeAll { it.startsWith(app.id + "|") }
+        set.add(app.id + "|" + app.pkg + "|" + app.versionCode + "|" + path + "|" + (names[app.id] ?: app.id))
+        prefs(ctx).edit().putStringSet("ready", set).apply()
+    }
+
+    private fun dropReady(ctx: Context, id: String, deleteFile: Boolean = false) {
+        val set = readySet(ctx)
+        set.firstOrNull { it.startsWith(id + "|") }?.let { e ->
+            if (deleteFile) {
+                val a = e.split("|")
+                if (a.size >= 4) File(a[3]).delete()
+            }
+            set.remove(e)
+        }
+        prefs(ctx).edit().putStringSet("ready", set).apply()
+    }
+
+    /** Restore finished downloads after a process restart, so a completed APK never downloads again. */
+    fun restore(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        for (e in readySet(appCtx)) {
+            val a = e.split("|")
+            if (a.size < 5) continue
+            val id = a[0]; val pkg = a[1]; val vc = a[2].toLongOrNull() ?: continue
+            val path = a[3]; val name = a.drop(4).joinToString("|")
+            val f = File(path)
+            val inst = installedVersion(appCtx, pkg)
+            when {
+                !f.exists() -> dropReady(appCtx, id)
+                inst != null && inst >= vc -> { dropReady(appCtx, id, true); if (states[id] is Dl.Ready) states.remove(id) }
+                else -> { if (states[id] !is Dl.Prog) states[id] = Dl.Ready(path); names[id] = name }
+            }
+        }
+    }
+
+    /** After the catalog loads: drop finished files for outdated versions, resume interrupted partial downloads. */
+    fun syncWithCatalog(ctx: Context, apps: List<AppItem>) {
+        val appCtx = ctx.applicationContext
+        val byId = apps.associateBy { it.id }
+        for (e in readySet(appCtx)) {
+            val a = e.split("|")
+            if (a.size < 4) continue
+            val app = byId[a[0]] ?: continue
+            if (app.versionCode != (a[2].toLongOrNull() ?: -1L) && states[a[0]] !is Dl.Prog) {
+                dropReady(appCtx, a[0], true)
+                if (states[a[0]] is Dl.Ready) states.remove(a[0])
+            }
+        }
+        val dir = File(appCtx.cacheDir, "apks")
+        dir.listFiles()?.forEach { f ->
+            if (f.name.endsWith(".apk.part")) {
+                val id = f.name.removeSuffix(".apk.part")
+                val app = byId[id]
+                when {
+                    app != null && states[id] == null && f.length() > 0 -> start(appCtx, app)
+                    app == null -> f.delete()
+                }
+            }
+        }
     }
 
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("mas", Context.MODE_PRIVATE)
@@ -117,6 +193,8 @@ object Downloads {
             if (v != null && v >= (a[2].toLongOrNull() ?: Long.MAX_VALUE)) {
                 Account.recordDownload(a[0])
                 set.remove(e); changed = true
+                dropReady(ctx, a[0], true)
+                if (states[a[0]] is Dl.Ready) states.remove(a[0])
             }
         }
         if (changed) p.edit().putStringSet("pending", set).apply()
@@ -126,32 +204,80 @@ object Downloads {
         list.forEach { start(ctx, it) }
     }
 
+    private fun verifyFile(f: File, sha256: String): Boolean {
+        if (sha256.isBlank()) return f.length() > 0
+        return try {
+            val md = MessageDigest.getInstance("SHA-256")
+            f.inputStream().use { i ->
+                val buf = ByteArray(64 * 1024)
+                while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+            }
+            md.digest().joinToString("") { "%02x".format(it) }.equals(sha256.trim(), ignoreCase = true)
+        } catch (e: Exception) { false }
+    }
+
     fun start(ctx: Context, app: AppItem) {
         if (states[app.id] is Dl.Prog) return
         val appCtx = ctx.applicationContext
+        val dir = File(appCtx.cacheDir, "apks")
+        dir.mkdirs()
+        val part = File(dir, app.id + ".apk.part")
+        val out = File(dir, app.id + ".apk")
+        // The file already finished downloading (e.g. the process was killed after it completed): never download it again.
+        if (out.exists() && out.length() > 0) {
+            if (verifyFile(out, app.sha256)) {
+                names[app.id] = app.name.en.ifBlank { app.id }
+                states[app.id] = Dl.Ready(out.absolutePath)
+                saveReady(appCtx, app, out.absolutePath)
+                queueInstall(appCtx, out.absolutePath)
+                return
+            }
+            out.delete()
+        }
         states[app.id] = Dl.Prog(0, app.size)
         names[app.id] = app.name.en.ifBlank { app.id }
         try { DownloadService.begin(appCtx) } catch (e: Exception) {}
         cancelled.remove(app.id)
         jobs[app.id] = scope.launch {
             try {
-                val dir = File(appCtx.cacheDir, "apks")
-                dir.mkdirs()
-                val part = File(dir, app.id + ".apk.part")
-                val out = File(dir, app.id + ".apk")
-                val c = URL(app.apk).openConnection() as HttpURLConnection
+                val md = MessageDigest.getInstance("SHA-256")
+                var done = 0L
+                var append = false
+                var resumeFrom = if (part.exists()) part.length() else 0L
+                var c = URL(app.apk).openConnection() as HttpURLConnection
                 conns[app.id] = c
                 c.connectTimeout = 20000
                 c.readTimeout = 30000
                 c.instanceFollowRedirects = true
-                val code = c.responseCode
-                if (code !in 200..299) throw IllegalStateException("HTTP $code")
-                val total = if (c.contentLengthLong > 0) c.contentLengthLong else app.size
-                val md = MessageDigest.getInstance("SHA-256")
-                var done = 0L
+                if (resumeFrom > 0) c.setRequestProperty("Range", "bytes=$resumeFrom-")
+                var code = c.responseCode
+                if (resumeFrom > 0 && code == 206) {
+                    // Resume: seed the hash with the partial bytes, then append.
+                    part.inputStream().use { i ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+                    }
+                    done = resumeFrom
+                    append = true
+                } else {
+                    if (code == 416 || (resumeFrom > 0 && code in 200..299)) {
+                        // Partial is complete/invalid or the server ignored the range: start fresh.
+                        try { c.disconnect() } catch (e: Exception) {}
+                        part.delete()
+                        resumeFrom = 0
+                        c = URL(app.apk).openConnection() as HttpURLConnection
+                        conns[app.id] = c
+                        c.connectTimeout = 20000
+                        c.readTimeout = 30000
+                        c.instanceFollowRedirects = true
+                        code = c.responseCode
+                    }
+                    if (code !in 200..299) throw IllegalStateException("HTTP $code")
+                }
+                val total = done + (if (c.contentLengthLong > 0) c.contentLengthLong else app.size - done)
                 var lastEmit = 0L
                 c.inputStream.use { input ->
-                    part.outputStream().use { o ->
+                    (if (append) java.io.FileOutputStream(part, true) else java.io.FileOutputStream(part)).use { o ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             val n = input.read(buf)
@@ -177,6 +303,7 @@ object Downloads {
                 if (out.exists()) out.delete()
                 part.renameTo(out)
                 addPending(appCtx, app)
+                saveReady(appCtx, app, out.absolutePath)
                 states[app.id] = Dl.Ready(out.absolutePath)
                 queueInstall(appCtx, out.absolutePath)
             } catch (e: Exception) {
