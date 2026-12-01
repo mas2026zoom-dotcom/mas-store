@@ -135,7 +135,7 @@ fun sizeText(bytes: Long, ar: Boolean): String {
     return String.format(Locale.ROOT, "%.1f", mb) + if (ar) " م.ب" else " MB"
 }
 
-@Composable fun bgColor(): Color = if (LocalDark.current) Color(0xFF060A17) else Color(0xFFF2F5FC)
+@Composable fun bgColor(): Color = if (LocalDark.current) Color(0xFF060A17) else Color.White
 @Composable fun textColor(): Color = if (LocalDark.current) Color(0xFFF2F6FF) else Color(0xFF0E1426)
 @Composable fun subColor(): Color = if (LocalDark.current) Color(0xFF9FB0D8).copy(alpha = 0.92f) else Color(0xFF0E1426).copy(alpha = 0.58f)
 @Composable fun hairline(): Color = if (LocalDark.current) Color(0xFF8FB4FF).copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.07f)
@@ -202,11 +202,11 @@ fun Modifier.glassShape(shape: Shape, strong: Boolean = false): Modifier {
             Color(0xFF5CD6FF).copy(alpha = 0.07f),
         )
     ) else Brush.linearGradient(
-        listOf(Color.White.copy(alpha = if (strong) 0.92f else 0.74f), Color.White.copy(alpha = 0.46f))
+        listOf(Color(0xFFF4F6FA).copy(alpha = if (strong) 0.98f else 0.92f), Color(0xFFEAEEF5).copy(alpha = if (strong) 0.95f else 0.80f))
     )
     val stroke = Brush.linearGradient(
         if (dark) listOf(Color.White.copy(alpha = 0.55f), Color(0xFF5CD6FF).copy(alpha = 0.14f), Color(0xFF9B6BFF).copy(alpha = 0.34f))
-        else listOf(Color.White, Color(0xFFCBD3E0).copy(alpha = 0.55f), Color.White.copy(alpha = 0.9f))
+        else listOf(Color(0xFFD5DAE4), Color(0xFFE6E9F0), Color(0xFFD0D6E2))
     )
     return this.clip(shape).background(fill).drawWithContent {
         // specular sheen across the top third
@@ -373,6 +373,7 @@ fun StoreApp(tickState: MutableIntState, startTab: String?, openId: String?, get
 @Composable
 fun Ambient() {
     val dark = LocalDark.current
+    if (!dark) return // light mode: plain white background
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "aurora")
     val p by t.animateFloat(
         0f, 1f,
