@@ -473,7 +473,6 @@ fun PublishTab() {
                         val appId = pkg.trim().replace(".", "-")
                         val path = Api.uid + "/" + appId + ".apk"
                         if (!Api.uploadApk(path, bytes)) return@withContext "Upload failed, try again"
-                        Api.rpc("dev_set_apk_path", JSONObject().put("p_app", appId).put("p_path", path))
                         val (c1, s1) = Api.rpc("dev_register_app", JSONObject()
                             .put("p_id", appId).put("p_package", pkg.trim()).put("p_category", cat)
                             .put("p_name_en", nameEn).put("p_name_ar", nameAr.ifBlank { nameEn })
@@ -481,7 +480,8 @@ fun PublishTab() {
                             .put("p_description_en", descEn).put("p_description_ar", descAr)
                             .put("p_version", version).put("p_version_code", 1)
                             .put("p_size", bytes.size).put("p_sha256", sha))
-                        if (c1 !in 200..299) "Save failed, try again" else null
+                        if (c1 !in 200..299) "Save failed, try again"
+                        else { Api.rpc("dev_set_apk_path", JSONObject().put("p_app", appId).put("p_path", path)); null }
                     }
                     busy = false
                     if (r != null) err = r else done = true
