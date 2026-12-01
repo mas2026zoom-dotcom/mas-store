@@ -207,16 +207,16 @@
     }
   ],
   "store": {
-    "version": "1.5.1",
-    "versionCode": 9,
+    "version": "2.0",
+    "versionCode": 10,
     "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/store-apk/mas-store.apk",
-    "size": 12320239,
-    "sha256": "97a5b09ddca60a19cb8ab8553cecb0d543a993b090524a8f795faadb6f744453",
+    "size": 12393082,
+    "sha256": "e52970fa2a2458abb78a83c1d14e93cdc37f168e7aaa509d3f0c4cd03a30b3e9",
     "force": false,
     "minVersionCode": 0,
     "notes": {
-      "en": "Faster and snappier. Downloads now show a horizontal progress bar with a cancel button. Download counts only add up after the install really finishes. Game screenshots show in landscape.",
-      "ar": "أسرع وأخف. التحميل دلوقتي بشريط أفقي وزرار إلغاء. عدّاد التحميلات بيزيد بس لما التثبيت يخلص فعلًا. لقطات الألعاب بتظهر بالعرض."
+      "en": "A brand new glass design. Dark mode is now deep black, downloads keep going with a progress notification even when you leave the app, new apps and updates appear live, and developers can now publish their own apps with the MAS Developer app.",
+      "ar": "تصميم زجاجي جديد كلياً. الوضع الليلي أسود عميق، التحميل يكمل مع إشعار بالتقدم حتى لو خرجت من التطبيق، التطبيقات والتحديثات الجديدة تظهر لحظياً، والمطورون يقدروا ينشروا تطبيقاتهم بتطبيق مطور MAS."
     }
   }
 }
