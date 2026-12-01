@@ -82,6 +82,20 @@ object Api {
         c.responseCode in 200..299
     } catch (e: Exception) { false }
 
+    /** Upload image bytes into the admin's folder in the public dev-assets bucket. Returns the public URL or null. */
+    fun uploadAsset(path: String, bytes: ByteArray): String? = try {
+        val c = URL("$base/storage/v1/object/dev-assets/$path").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 15000; c.readTimeout = 60000
+        c.setRequestProperty("apikey", KEY)
+        c.setRequestProperty("Authorization", "Bearer " + access)
+        c.setRequestProperty("Content-Type", "image/png")
+        c.setRequestProperty("x-upsert", "true")
+        c.doOutput = true
+        c.outputStream.use { it.write(bytes) }
+        if (c.responseCode in 200..299) "$base/storage/v1/object/public/dev-assets/$path" else null
+    } catch (e: Exception) { null }
+
     fun list(fn: String): List<JSONObject> {
         val (code, s) = rpc(fn)
         if (code !in 200..299) return emptyList()

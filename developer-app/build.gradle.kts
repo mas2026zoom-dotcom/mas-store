@@ -11,8 +11,8 @@ android {
         applicationId = "com.mas.store.developer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-test"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     System.getenv("STABLE_DEBUG_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { ks ->
         signingConfigs.getByName("debug").apply {
