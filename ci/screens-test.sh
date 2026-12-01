@@ -21,7 +21,7 @@ adb shell wm dismiss-keyguard || true
 adb install -r apk/*.apk || exit 1
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell cmd uimode night yes || true
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 1; adb exec-out screencap -p > "shots/$1.png"; }
 go() { adb shell am start -S -n $PKG/.MainActivity --es ob skip "$@" > /dev/null 2>&1; sleep 9; }
 go; shot 01-today-dark
 sleep 12
