@@ -459,7 +459,14 @@ fun GetButton(app: AppItem, modifier: Modifier = Modifier, large: Boolean = fals
     }
     Box(
         modifier.height(h.dp).width(w.dp).clip(shape).background(base)
-            .then(if (useGrad) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))) else Modifier)
+            .then(if (useGrad) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF22C7EA), Color(0xFF4F8CFF), Color(0xFF9B6BFF)))) else Modifier.glassShape(shape))
+            .then(if (useGrad) Modifier
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.Transparent), endY = size.height * 0.55f))
+                }
+                .border(BorderStroke(0.8.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f)))), shape)
+                else Modifier)
             .pressScale {
             when {
                 upToDate -> Downloads.open(ctx, app.pkg)
@@ -533,9 +540,11 @@ fun Dock(tab: Int, src: GraphicsLayer, onTab: (Int) -> Unit) {
         items.forEachIndexed { i, (icon, label) ->
             val on = tab == i
             val c by animateColorAsState(if (on) accent() else subColor(), tween(200), label = "dockc")
-            val pill by animateColorAsState(if (on) accent().copy(alpha = 0.14f) else Color.Transparent, tween(200), label = "dockp")
+            val pill by animateColorAsState(if (on) accent().copy(alpha = 0.20f) else Color.Transparent, tween(200), label = "dockp")
             Column(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(25.dp)).background(pill).pressScale { onTab(i) },
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(25.dp)).background(pill)
+                    .then(if (on) Modifier.border(BorderStroke(0.8.dp, Brush.verticalGradient(listOf(accent().copy(alpha = 0.7f), accent().copy(alpha = 0.12f)))), RoundedCornerShape(25.dp)) else Modifier)
+                    .pressScale { onTab(i) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
             ) {
                 Icon(icon, contentDescription = label, tint = c, modifier = Modifier.size(22.dp))
@@ -623,19 +632,19 @@ fun Hero(app: AppItem, onClick: () -> Unit) {
         val shape = RoundedCornerShape(26.dp)
     Box(
         Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(330.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF223566), Color(0xFF0E1630), Color(0xFF070B1A))))
-            .border(BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0xFF5CD6FF).copy(alpha = 0.55f), Color(0xFF9B6BFF).copy(alpha = 0.18f)))), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF1B2B58).copy(alpha = 0.72f), Color(0xFF0B1230).copy(alpha = 0.80f))))
+            .glassShape(shape, true)
             .pressScale(onClick)
     ) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.radialGradient(
-                    listOf(Color(app.color).copy(alpha = 0.60f), Color(app.color).copy(alpha = 0.18f), Color.Transparent),
+                    listOf(Color(app.color).copy(alpha = 0.55f), Color(app.color).copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(540f, 420f), radius = 900f
                 )
             )
         )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.55f)))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.38f)))))
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
             Text(tr("FEATURED", "مميز"), color = Color.White.copy(alpha = 0.78f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Spacer(Modifier.height(4.dp))
@@ -644,9 +653,9 @@ fun Hero(app: AppItem, onClick: () -> Unit) {
         }
         Box(Modifier.align(Alignment.Center).padding(top = 38.dp)) { AppIcon(app, 112) }
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(Color.Black.copy(alpha = 0.30f))
-                .border(BorderStroke(0.6.dp, Color.White.copy(alpha = 0.22f)), RoundedCornerShape(18.dp))
+            Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+                .glassShape(RoundedCornerShape(18.dp), true)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

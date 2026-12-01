@@ -39,12 +39,14 @@ go --es open alsalah; shot 12-detail-light
 adb shell cmd uimode night yes || true
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow || true
-adb shell am start -S -n $PKG/.MainActivity --es ob skip --es open alsalah --es get 1 > /dev/null 2>&1
+adb shell am start -S -n $PKG/.MainActivity --es ob skip --es open study-full --es get 1 > /dev/null 2>&1
 sleep 3; shot 14-download-in-app
 adb shell input keyevent KEYCODE_HOME
 sleep 2
 adb shell cmd statusbar expand-notifications
 sleep 2; shot 15-download-notification-after-leaving-app
+adb shell input swipe 540 1700 540 600 300; sleep 1; shot 15b-notification-shade-scrolled
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml shots/shade.xml >/dev/null 2>&1 || true
 adb shell dumpsys notification --noredact | grep -A6 "pkg=$PKG" | head -40 > shots/notif.txt 2>&1 || true
 ls -la shots
 adb logcat -d -s AndroidRuntime:E > shots/crash.log 2>&1 || true; [ -s shots/crash.log ] || rm -f shots/crash.log
