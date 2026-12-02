@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -172,19 +173,26 @@ fun GField(value: String, onChange: (String) -> Unit, hint: String, secret: Bool
 @Composable
 fun DockBar(items: List<Pair<String, String>>, selected: Int, onSelect: (Int) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 40.dp, end = 40.dp, top = 4.dp, bottom = 10.dp).glass(22, strong = true).padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        Modifier.fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = 56.dp, end = 56.dp, top = 2.dp, bottom = 8.dp)
+            .glass(18, strong = true).padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         items.forEachIndexed { i, (icon, label) ->
             val sel = selected == i
-            Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                     .background(if (sel) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
-                    .pressScale { onSelect(i) }.padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .pressScale { onSelect(i) }.padding(vertical = 7.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(icon, fontSize = 13.sp)
-                Text(label, color = if (sel) Color.White else textColor(), fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 11.sp)
+                Text(icon, fontSize = 12.sp)
+                if (sel) {
+                    Spacer(Modifier.width(4.dp))
+                    Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
             }
         }
     }
