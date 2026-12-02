@@ -2,6 +2,43 @@
   "version": 1,
   "apps": [
     {
+      "id": "stories",
+      "package": "com.mas.stories",
+      "name": {
+        "en": "MAS Stories",
+        "ar": "حكايات MAS"
+      },
+      "subtitle": {
+        "en": "Animated Arabic stories for kids and grown-ups",
+        "ar": "حكايات مصورة بالصوت والصورة للأطفال والكبار"
+      },
+      "category": "app",
+      "icon": "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/icon.png",
+      "color": "#9B6BFF",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s1.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s2.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s3.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s4.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s5.jpg",
+        "https://raw.githubusercontent.com/mas2026zoom-dotcom/mas-store/main/store-assets/stories/s6.jpg"
+      ],
+      "apk": "https://github.com/mas2026zoom-dotcom/mas-store/releases/download/stories-apk/mas-stories.apk",
+      "version": "1.0",
+      "versionCode": 1,
+      "size": 48937166,
+      "sha256": "8ee56db6b7bf0aff18f4300c9b15b1cdee97c7164148ec07518eb2941077f50a",
+      "description": {
+        "en": "Animated Arabic story episodes with narration and dialogue: Hassan and Hussein plus a growing library of values, adventure, religious and kids stories. Works offline, glass design, dark and light.",
+        "ar": "حلقات قصص مصورة بالصوت والصورة: حسن وحسين، ومكتبة بتكبر من حكايات القيم والمغامرات والديني والأطفال. شغال من غير إنترنت، بتصميم زجاجي، غامق وفاتح."
+      },
+      "whatsNew": {
+        "en": "First release: episode 1 and the new episode 2 of Hassan and Hussein, plus the story library.",
+        "ar": "أول نسخة: الحلقة الأولى والحلقة التانية الجديدة من حسن وحسين، ومكتبة الحكايات."
+      },
+      "featured": true
+    },
+    {
       "id": "alsalah",
       "package": "com.mas.alsalah",
       "name": {
