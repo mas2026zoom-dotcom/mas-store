@@ -91,8 +91,8 @@ jobs:
             'color': '#9B6BFF',
             'screenshots': [R + 's%d.jpg' % i for i in range(1, 7)],
             'apk': 'https://github.com/mas2026zoom-dotcom/mas-store/releases/download/stories-apk/mas-stories.apk',
-            'version': '1.0',
-            'versionCode': 1,
+            'version': '1.1',
+            'versionCode': 2,
             'size': int(os.environ['SIZE']),
             'sha256': os.environ['SHA'],
             'description': {
@@ -100,8 +100,8 @@ jobs:
               'ar': 'حلقات قصص مصورة بالصوت والصورة: حسن وحسين، ومكتبة بتكبر من حكايات القيم والمغامرات والديني والأطفال. شغال من غير إنترنت، بتصميم زجاجي، غامق وفاتح.'
             },
             'whatsNew': {
-              'en': 'First release: episode 1 and the new episode 2 of Hassan and Hussein, plus the story library.',
-              'ar': 'أول نسخة: الحلقة الأولى والحلقة التانية الجديدة من حسن وحسين، ومكتبة الحكايات.'
+              'en': 'New story: Al-Fanous (The Lantern) in 5 episodes. Slimmer bottom bar and a cleaner library.',
+              'ar': 'قصة جديدة: الفانوس في 5 حلقات. وشريط الأقسام بقى أنحف وأخف، والمكتبة أنضف.'
             },
             'featured': True
           }
@@ -111,7 +111,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog/apps.json
-          git commit -m "Publish MAS Stories 1.0 (code 1)" || true
+          git commit -m "Publish MAS Stories 1.1 (code 2)" || true
           git pull --rebase origin main
           git push origin HEAD:main
           gh workflow run notify.yml -f real=true || true

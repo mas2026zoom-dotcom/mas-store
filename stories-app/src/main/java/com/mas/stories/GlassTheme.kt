@@ -172,7 +172,7 @@ fun GField(value: String, onChange: (String) -> Unit, hint: String, secret: Bool
 @Composable
 fun DockBar(items: List<Pair<String, String>>, selected: Int, onSelect: (Int) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(14.dp).glass(26, strong = true).padding(6.dp),
+        Modifier.fillMaxWidth().padding(start = 40.dp, end = 40.dp, top = 4.dp, bottom = 10.dp).glass(22, strong = true).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         items.forEachIndexed { i, (icon, label) ->
@@ -180,10 +180,10 @@ fun DockBar(items: List<Pair<String, String>>, selected: Int, onSelect: (Int) ->
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
                     .background(if (sel) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
-                    .pressScale { onSelect(i) }.padding(vertical = 8.dp),
+                    .pressScale { onSelect(i) }.padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(icon, fontSize = 15.sp)
+                Text(icon, fontSize = 13.sp)
                 Text(label, color = if (sel) Color.White else textColor(), fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 11.sp)
             }
         }

@@ -29,7 +29,8 @@ go; shot 01-home-dark
 up; shot 02-home-scrolled
 go --es scr detail --es open hh; shot 03-detail
 up; shot 04-detail-episodes
-go --es scr player --es open hh --es ep 1; sleep 5; shot 05-player
+go --es scr detail --es open lantern; shot 03b-lantern-detail
+go --es scr player --es open lantern --es ep 4; sleep 5; shot 05-player
 adb shell input keyevent KEYCODE_BACK; sleep 1
 go --es scr set; shot 06-settings-dark
 adb shell cmd uimode night no || true
