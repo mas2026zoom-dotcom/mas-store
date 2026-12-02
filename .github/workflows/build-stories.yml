@@ -38,7 +38,12 @@ jobs:
           gradle --no-daemon assembleDebug > build.log 2>&1
           code=$?
           grep -E "^e: |What went wrong" -A3 build.log | head -n 120
-          tail -n 15 build.log
+          echo "=== generated R ==="
+          find . -name "R.jar" -o -name "R.txt" | head -5
+          echo "=== res tree ==="
+          ls -R src/main/res | head -40
+          echo "=== log tail ==="
+          tail -n 200 build.log
           exit $code
       - name: Size report
         working-directory: stories-app
