@@ -28,7 +28,17 @@ val ArFont = FontFamily(
     Font(R.font.almarai_extrabold, FontWeight.ExtraBold)
 )
 
-val Typo = Typography(defaultFontFamily = ArFont)
+private fun androidx.compose.ui.text.TextStyle.f() = copy(fontFamily = ArFont)
+
+val Typo: Typography = Typography().let { b ->
+    Typography(
+        displayLarge = b.displayLarge.f(), displayMedium = b.displayMedium.f(), displaySmall = b.displaySmall.f(),
+        headlineLarge = b.headlineLarge.f(), headlineMedium = b.headlineMedium.f(), headlineSmall = b.headlineSmall.f(),
+        titleLarge = b.titleLarge.f(), titleMedium = b.titleMedium.f(), titleSmall = b.titleSmall.f(),
+        bodyLarge = b.bodyLarge.f(), bodyMedium = b.bodyMedium.f(), bodySmall = b.bodySmall.f(),
+        labelLarge = b.labelLarge.f(), labelMedium = b.labelMedium.f(), labelSmall = b.labelSmall.f()
+    )
+}
 
 object Prefs {
     lateinit var sp: SharedPreferences

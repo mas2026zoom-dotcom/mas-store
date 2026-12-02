@@ -40,6 +40,8 @@ jobs:
           grep -E "^e: |What went wrong" -A3 build.log | head -n 120
           echo "=== generated R ==="
           find . -name "R.jar" -o -name "R.txt" | head -5
+          echo "=== R.txt ==="
+          head -40 build/intermediates/runtime_symbol_list/debug/processDebugResources/R.txt 2>/dev/null || echo "no R.txt"
           echo "=== res tree ==="
           ls -R src/main/res | head -40
           echo "=== log tail ==="
