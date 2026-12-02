@@ -35,11 +35,16 @@ jobs:
         working-directory: stories-app
         run: |
           set +e
-          gradle --no-daemon assembleDebug > build.log 2>&1
+          gradle --no-daemon --no-build-cache assembleDebug > build.log 2>&1
           code=$?
           grep -E "^e: |What went wrong" -A3 build.log | head -n 120
           echo "=== generated R ==="
           find . -name "R.jar" -o -name "R.txt" | head -5
+          echo "=== R.jar entries ==="
+          unzip -l build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar 2>/dev/null | head -12
+          echo "=== R.txt drawable lines ==="
+          grep -c "int drawable" build/intermediates/runtime_symbol_list/debug/processDebugResources/R.txt 2>/dev/null || echo none
+          grep -E "int drawable (cover_hh|hero_hh|thumb_ep1)" build/intermediates/runtime_symbol_list/debug/processDebugResources/R.txt 2>/dev/null || echo "app drawables missing"
           echo "=== R.txt ==="
           head -40 build/intermediates/runtime_symbol_list/debug/processDebugResources/R.txt 2>/dev/null || echo "no R.txt"
           echo "=== res tree ==="

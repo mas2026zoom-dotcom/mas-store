@@ -369,16 +369,16 @@ fun PlayerScreen(id: String, epN: Int, onBack: () -> Unit) {
             player.release()
         }
     }
+    val exo = player
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             factory = { c ->
                 PlayerView(c).apply {
-                    player = null
                     setBackgroundColor(android.graphics.Color.BLACK)
                     useController = true
                     setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
                     keepScreenOn = true
-                    this.player = player
+                    setPlayer(exo)
                 }
             },
             modifier = Modifier.fillMaxSize()
