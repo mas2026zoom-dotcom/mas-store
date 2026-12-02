@@ -184,7 +184,7 @@ fun DockBar(items: List<Pair<String, String>>, selected: Int, onSelect: (Int) ->
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(icon, fontSize = 15.sp)
-                Text(label, color = Color.White, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 11.sp)
+                Text(label, color = if (sel) Color.White else textColor(), fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 11.sp)
             }
         }
     }

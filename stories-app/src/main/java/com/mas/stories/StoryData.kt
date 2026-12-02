@@ -38,7 +38,7 @@ object Lib {
         color = Color(0xFF4F8CFF),
         episodes = listOf(
             Episode(1, "الحلقة ١: الطريقين", "من الطفولة لحد الباب", "video/ep1.mp4", R.drawable.thumb_ep1, 153),
-            Episode(2, "الحلقة ٢: الباب", "الفرصة التانية", "video/ep2.mp4", R.drawable.thumb_ep2, 180)
+            Episode(2, "الحلقة ٢: الباب", "الفرصة التانية", "video/ep2.mp4", R.drawable.thumb_ep2, 143)
         )
     )
 

@@ -148,7 +148,7 @@ fun CategoryRow(selected: String, onSelect: (String) -> Unit) {
                     .border(0.8.dp, if (on) Color.Transparent else hairline(), RoundedCornerShape(50))
                     .pressScale { onSelect(c) }
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) { Text(c, color = Color.White, fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium) }
+            ) { Text(c, color = if (on) Color.White else textColor(), fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium) }
         }
     }
 }
@@ -173,7 +173,7 @@ fun ContinueCard(story: Story, ep: Episode, onPlay: (String, Int) -> Unit) {
             Text(story.title, color = textColor(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             Text(ep.title, color = subColor(), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f))) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(if (LocalDark.current) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.10f))) {
                 Box(Modifier.fillMaxWidth(p.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(50)).background(Grad))
             }
             Spacer(Modifier.height(4.dp))
