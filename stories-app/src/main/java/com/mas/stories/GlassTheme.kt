@@ -180,7 +180,7 @@ fun DockBar(items: List<Pair<String, String>>, selected: Int, onSelect: (Int) ->
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
                     .background(if (sel) Grad else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
-                    .pressScale { onSelect(i) }.padding(vertical = 4.dp),
+                    .pressScale { onSelect(i) }.padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(icon, fontSize = 13.sp)
