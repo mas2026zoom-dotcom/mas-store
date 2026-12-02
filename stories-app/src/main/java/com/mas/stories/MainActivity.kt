@@ -66,10 +66,10 @@ object Prefs {
     }
 }
 
-sealed interface R {
-    data object Home : R
-    data class Detail(val id: String) : R
-    data class Play(val id: String, val ep: Int) : R
+sealed interface Route {
+    data object Home : Route
+    data class Detail(val id: String) : Route
+    data class Play(val id: String, val ep: Int) : Route
 }
 
 class MainActivity : ComponentActivity() {
@@ -85,11 +85,11 @@ class MainActivity : ComponentActivity() {
             var mode by remember { mutableStateOf(Prefs.theme()) }
             val dark = when (mode) { 1 -> true; 2 -> false; else -> systemDark }
             var route by remember {
-                mutableStateOf<R>(
+                mutableStateOf<Route>(
                     when {
-                        jump != null && scr == "player" -> R.Play(jump, jumpEp ?: 1)
-                        jump != null && scr == "detail" -> R.Detail(jump)
-                        else -> R.Home
+                        jump != null && scr == "player" -> Route.Play(jump, jumpEp ?: 1)
+                        jump != null && scr == "detail" -> Route.Detail(jump)
+                        else -> Route.Home
                     }
                 )
             }
@@ -101,23 +101,23 @@ class MainActivity : ComponentActivity() {
                 MaterialTheme(typography = Typo) {
                     Box(Modifier.fillMaxSize().background(bgColor())) {
                         when (val r = route) {
-                            is R.Play -> {
-                                BackHandler { route = R.Detail(r.id) }
-                                PlayerScreen(r.id, r.ep) { route = R.Detail(r.id) }
+                            is Route.Play -> {
+                                BackHandler { route = Route.Detail(r.id) }
+                                PlayerScreen(r.id, r.ep) { route = Route.Detail(r.id) }
                             }
-                            is R.Detail -> {
-                                BackHandler { route = R.Home }
-                                DetailScreen(r.id, onBack = { route = R.Home }, onPlay = { ep -> route = R.Play(r.id, ep) })
+                            is Route.Detail -> {
+                                BackHandler { route = Route.Home }
+                                DetailScreen(r.id, onBack = { route = Route.Home }, onPlay = { ep -> route = Route.Play(r.id, ep) })
                             }
                             else -> Column(Modifier.fillMaxSize()) {
                                 Box(Modifier.weight(1f)) {
                                     when (tab) {
                                         0 -> HomeScreen(
-                                            onOpen = { route = R.Detail(it) },
-                                            onPlay = { id, ep -> route = R.Play(id, ep) },
+                                            onOpen = { route = Route.Detail(it) },
+                                            onPlay = { id, ep -> route = Route.Play(id, ep) },
                                             onTheme = { mode = if (mode == 1) 2 else 1; Prefs.setTheme(mode) }
                                         )
-                                        1 -> FavoritesScreen(onOpen = { route = R.Detail(it) })
+                                        1 -> FavoritesScreen(onOpen = { route = Route.Detail(it) })
                                         else -> SettingsScreen(mode) { m -> mode = m; Prefs.setTheme(m) }
                                     }
                                 }
